@@ -33,11 +33,54 @@
   ul { padding-left: 18px; margin: 6px 0; }
   #vues { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; }
   #vues button { border: 0; border-radius: 12px; padding: 12px 16px; font-size: 16px; font-weight: 600; background: rgba(255,255,255,.9); color: #1d2733; box-shadow: 0 3px 12px rgba(0,0,0,.15); cursor: pointer; }
-  #btnInstaller { position: absolute; top: 12px; right: 68px; height: 46px; border-radius: 23px; border: 0; padding: 0 16px;
+  #btnInstaller { position: absolute; top: 12px; right: 124px; height: 46px; border-radius: 23px; border: 0; padding: 0 16px;
     background: #0f8a3b; color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 3px 12px rgba(0,0,0,.25); cursor: pointer; }
   #btnInstaller[hidden], #astuceIOS[hidden] { display: none; }
   #astuceIOS { position: absolute; top: 66px; right: 12px; width: min(330px, calc(100vw - 24px)); background: #fff; border-radius: 14px;
     box-shadow: 0 6px 24px rgba(0,0,0,.2); padding: 12px 14px; font-size: 14.5px; line-height: 1.45; color: #1d2733; }
+  #btnCompet { position: absolute; top: 12px; right: 68px; width: 46px; height: 46px; border-radius: 50%; border: 0;
+    background: #fff; font-size: 22px; box-shadow: 0 3px 12px rgba(0,0,0,.25); cursor: pointer; }
+  #chrono { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: #b3122a; color: #fff; border-radius: 999px;
+    padding: 8px 18px; font: 700 20px system-ui, sans-serif; box-shadow: 0 3px 12px rgba(0,0,0,.25); }
+  #chrono[hidden], #pCompet[hidden], #arene[hidden], #pCompet [hidden], #arene [hidden] { display: none; }
+  #pCompet { position: absolute; top: 66px; right: 12px; width: min(400px, calc(100vw - 24px)); background: rgba(255,255,255,.98);
+    border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.2); padding: 12px 16px; color: #1d2733; font-size: 15px; line-height: 1.45; }
+  #pCompet p { margin: 8px 0; }
+  .gros { display: block; width: 100%; margin: 8px 0; padding: 12px; border: 0; border-radius: 10px; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .vert { background: #0f8a3b; } .bleu { background: #2149c9; }
+  .lien { border: 0; background: none; color: #2b6aa3; text-decoration: underline; cursor: pointer; font-size: 14px; padding: 6px 0; }
+  .fermer { border: 0; background: #eef1f5; border-radius: 8px; width: 32px; height: 30px; cursor: pointer; }
+  #cSaisie { width: 100%; box-sizing: border-box; font: 700 40px ui-monospace, monospace; letter-spacing: 12px; text-align: center;
+    text-transform: uppercase; padding: 8px; border: 2px solid #c9d1db; border-radius: 10px; }
+  #cMoi { display: flex; align-items: center; gap: 10px; margin: 10px 0 2px; }
+  #cMoi img { width: 52px; height: 52px; }
+  #arene { position: fixed; inset: 0; background: #fbf7ee; color: #1d2733; padding: 2.5vh 3vw; box-sizing: border-box; overflow: auto;
+    font-family: system-ui, sans-serif; z-index: 10; }
+  .ar-haut { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+  .ar-titre { font-size: clamp(22px, 3.2vw, 44px); font-weight: 800; color: #b3122a; }
+  .ar-sous { font-size: clamp(14px, 1.6vw, 22px); color: #4b5563; margin-top: 4px; }
+  .ar-code { text-align: center; background: #fff; border: 4px solid #b3122a; border-radius: 18px; padding: 6px 22px; }
+  .ar-code span { display: block; font-size: 16px; color: #6b7785; }
+  .ar-code b { font: 800 clamp(40px, 7vw, 96px) ui-monospace, monospace; letter-spacing: 8px; color: #b3122a; }
+  #aReglages { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 2vh 0; font-size: 18px; }
+  #aReglages .gros { width: auto; padding: 12px 26px; margin: 0 0 0 auto; font-size: 20px; }
+  .choix { border: 2px solid #c9d1db; background: #fff; border-radius: 999px; padding: 8px 16px; font-size: 17px; cursor: pointer; }
+  .choix.actif { background: #2b6aa3; border-color: #2b6aa3; color: #fff; font-weight: 700; }
+  #aChrono { font: 800 clamp(40px, 8vw, 110px) ui-monospace, monospace; text-align: center; color: #b3122a; margin: 1vh 0; }
+  #aListe { display: grid; gap: 1vh; }
+  .ligne { display: grid; grid-template-columns: 3.2em 64px 1fr 9em 7em; align-items: center; gap: 14px; background: #fff;
+    border-radius: 14px; padding: 6px 14px; font-size: clamp(16px, 2vw, 26px); box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .ligne img { width: 60px; height: 60px; }
+  .rang { font-weight: 800; text-align: center; border-radius: 50%; width: 1.8em; height: 1.8em; line-height: 1.8em; background: #eef1f5; }
+  .r1 .rang { background: #f5b301; } .r2 .rang { background: #c9d1da; } .r3 .rang { background: #cd7f32; color: #fff; }
+  .barre { height: 14px; background: #eef1f5; border-radius: 7px; overflow: hidden; } .barre i { display: block; height: 100%; background: #0f8a3b; }
+  .pts { font-weight: 800; text-align: right; }
+  .absent { opacity: .45; }
+  .podium { display: flex; justify-content: center; align-items: flex-end; gap: 3vw; margin: 3vh 0; }
+  .podium div { text-align: center; font-size: clamp(16px, 2vw, 26px); font-weight: 700; }
+  .podium img { width: clamp(80px, 12vw, 170px); height: auto; }
+  .podium .marche { background: #2b6aa3; color: #fff; border-radius: 10px 10px 0 0; width: clamp(110px, 15vw, 210px); font-size: clamp(30px, 5vw, 64px); }
+  .ar-bas { display: flex; gap: 22px; align-items: center; margin-top: 2vh; color: #6b7785; font-size: 15px; }
   #btnAide { position: absolute; top: 12px; right: 12px; width: 46px; height: 46px; border-radius: 50%; border: 0;
     background: #b3122a; color: #fff; font-size: 24px; font-weight: 700; box-shadow: 0 3px 12px rgba(0,0,0,.25); cursor: pointer; }
   #notice { position: absolute; top: 66px; right: 12px; width: min(420px, calc(100vw - 24px)); max-height: calc(100vh - 150px); overflow: auto;
@@ -65,6 +108,54 @@
 <button id="btnInstaller" hidden>📲 Installer</button>
 <div id="astuceIOS" hidden>Pour installer l'application sur l'iPad : touche <b>Partager</b> (le carré avec la flèche), puis <b>« Sur l'écran d'accueil »</b>. <button id="fermerIOS" style="float:right;border:0;background:#eef1f5;border-radius:8px;padding:4px 10px;margin-top:6px;cursor:pointer">OK</button></div>
 <button id="btnAide" aria-label="Notice">?</button>
+<button id="btnCompet" aria-label="Compétition">🏁</button>
+<div id="chrono" hidden></div>
+
+<!-- Panneau compétition (joueur) -->
+<div id="pCompet" hidden>
+  <div class="nt-tete"><b>🏁 Compétition</b><button class="fermer" data-f="pCompet">✕</button></div>
+  <div id="cAccueil">
+    <p>Plusieurs joueurs, chacun sur son appareil (ordinateur, tablette, téléphone, casque), gagnent un maximum de points dans le temps imparti. Chaque animal terminé rapporte son nombre de cases ; on choisit ses animaux sur la pancarte.</p>
+    <button class="gros vert" id="cRejoindre">Rejoindre une partie</button>
+    <button class="gros bleu" id="cAnimer">Animer une partie (écran du classement)</button>
+  </div>
+  <div id="cCode" hidden>
+    <p>Tape le code affiché sur l'écran de l'animateur :</p>
+    <input id="cSaisie" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
+    <div id="cMoi"></div>
+    <button class="gros vert" id="cValider">Rejoindre</button>
+    <button class="lien" id="cAvatar">Changer d'animal ou de casquette</button>
+  </div>
+  <div id="cAttente" hidden>
+    <p id="cEtat">Connexion…</p>
+    <button class="lien" id="cQuitter">Quitter la compétition</button>
+  </div>
+</div>
+
+<!-- Écran de l'animateur (à projeter) -->
+<div id="arene" hidden>
+  <div class="ar-haut">
+    <div><div class="ar-titre">Les ombres des animaux · Compétition</div>
+      <div class="ar-sous">Sur ton appareil : ouvre la page, touche 🏁, « Rejoindre », puis tape le code</div></div>
+    <div class="ar-code"><span>Code</span><b id="aCode">····</b></div>
+  </div>
+  <div id="aReglages">
+    <span>Durée :</span>
+    <button class="choix" data-d="180">3 min</button><button class="choix actif" data-d="300">5 min</button><button class="choix" data-d="600">10 min</button>
+    <span style="margin-left:18px">Bon de commande :</span>
+    <button class="choix actif" data-c="1">imposé</button><button class="choix" data-c="0">libre</button>
+    <span style="margin-left:18px">Panier :</span>
+    <button class="choix actif" data-p="1">rempli d'avance</button><button class="choix" data-p="0">vide</button>
+    <button class="gros vert" id="aLancer">▶ Lancer la partie</button>
+  </div>
+  <div id="aChrono" hidden></div>
+  <div id="aListe"></div>
+  <div class="ar-bas">
+    <span id="aReseau">Connexion…</span>
+    <button class="lien" id="aNouvelle" hidden>Nouvelle partie</button>
+    <button class="lien" id="aFermer">Fermer</button>
+  </div>
+</div>
 <div id="notice" hidden>
   <div class="nt-tete"><b>Notice</b><button id="fermerAide" aria-label="Fermer">✕</button></div>
   <div class="onglets">
@@ -72,6 +163,7 @@
     <button data-o="ordi">🖥️ Ordinateur</button>
     <button data-o="tablette">📱 Tablette</button>
     <button data-o="casque">🥽 Casque</button>
+    <button data-o="compet">🏁 Compétition</button>
   </div>
   <section data-o="jeu">
     <p>Une <b>ombre grise d'animal</b> est dessinée sur le plateau. Recouvre-la entièrement avec des réglettes <b>posées à plat</b>, sans dépasser. Quand il ne reste plus de gris, c'est gagné !</p>
@@ -83,6 +175,17 @@
       <li><b>Joueurs</b> : choisis un animal et une couleur de casquette. Chaque joueur garde ses étoiles ; le classement est à droite.</li>
       <li><b>Mode : bac à sable</b> : plus d'ombre, construction libre.</li>
       <li>L'<b>escalier</b> du fond donne de nouvelles réglettes ; la <b>poubelle</b> rouge les supprime.</li>
+    </ul>
+  </section>
+  <section data-o="compet">
+    <p><b>Mode compétition</b> : chacun joue sur son appareil, avec le même chrono et les mêmes ombres, sans aide.</p>
+    <ul>
+      <li>L'animateur ouvre la page sur l'ordinateur relié au vidéoprojecteur : 🏁 → <b>Animer une partie</b>. Un code de 4 lettres s'affiche.</li>
+      <li>Chaque joueur choisit son animal et sa casquette, puis 🏁 → <b>Rejoindre</b> et tape le code. Dans le casque : rejoindre d'abord, puis entrer en réalité mixte ou virtuelle.</li>
+      <li>L'animateur règle la durée, le bon de commande (imposé ou libre) et le <b>panier</b>, puis lance. Avec « panier rempli d'avance », les réglettes du bon de commande sont déposées dans le panier à chaque nouvel animal : il ne reste qu'à recouvrir l'ombre. Avec « vide », chacun va chercher ses réglettes dans l'escalier.</li>
+      <li>Chaque joueur <b>choisit ses animaux</b> sur la pancarte « Animaux à gagner » (ou avec ◀ Niveau ▶). Un animal rapporte autant de points que de cases : le serpent 14, l'éléphant 89…</li>
+      <li><b>Seuls les animaux terminés comptent.</b> Stratégie : viser un gros animal qui rapporte beaucoup, ou enchaîner les petits ? Si on bloque, on peut changer d'animal à tout moment.</li>
+      <li>Il faut une connexion Internet (le partage 4G d'un téléphone suffit) sur chaque appareil.</li>
     </ul>
   </section>
   <section data-o="ordi">
@@ -191,6 +294,8 @@ const REGLETTES = {
   10: { c: '#ff8000', t: '#222', nom: 'orange' },
 };
 
+let compet = null;        // compétition, côté joueur : { code, lien, etat: 'attente'|'jeu'|'fin', fin, points, ... }
+let arene = null;         // compétition, côté animateur
 const state = { gravite: true, nombres: false, jeu: true, niveau: 0, commande: true, commandeVue: false, indices: 0, aide: false, reussis: {}, choix: false, joueur: null };   // reussis[niveau] = 'or' (sans aide) | 'argent' (avec aide)
 
 /* ------------------------------------------------------------------
@@ -408,6 +513,7 @@ function dessinerTableau() {
   g.clearRect(0, 0, 512, 880);
   arrondi(g, 4, 4, 504, 872, 26); g.fillStyle = 'rgba(255,253,245,0.95)'; g.fill();
   g.lineWidth = 6; g.strokeStyle = '#c99a06'; g.stroke();
+  if (compet && compet.etat !== 'attente') { dessinerTableauCompet(g); tabTex.needsUpdate = true; return; }
   const cleA = state.choix ? cleJoueur(sel.a, sel.c) : state.joueur;
   const R = state.choix ? ((profils[cleA] || {}).reussis || {}) : state.reussis;
   if (cleA) { const [a, c] = cleA.split('-').map(Number); dessinerAvatar(g, a, c, 18, 14, 64); }
@@ -460,6 +566,30 @@ function dessinerClassement() {
   g.lineWidth = 6; g.strokeStyle = '#2b6aa3'; g.stroke();
   dessinerListeJoueurs(g);
   claTex.needsUpdate = true;
+}
+// Pancarte de compétition : chaque animal avec les points qu'il rapporte (= son nombre de cases)
+function dessinerTableauCompet(g) {
+  g.textBaseline = 'middle'; g.textAlign = 'left';
+  g.fillStyle = '#b3122a'; g.font = 'bold 36px system-ui, sans-serif';
+  g.fillText('Animaux à gagner', 24, 44);
+  g.font = 'bold 22px system-ui, sans-serif'; g.fillStyle = '#4b5563';
+  g.fillText(compet.etat === 'fin' ? 'Partie terminée' : 'Touche un animal pour le choisir', 24, 80);
+  lignesTableau = [];
+  let y = 124;
+  NIVEAUX.forEach((niv, k) => {
+    const fait = compet.faits && compet.faits.has(k);
+    if (k === state.niveau && !fait) { arrondi(g, 14, y - 22, 484, 44, 10); g.fillStyle = '#fde7b0'; g.fill(); }
+    if (fait) { arrondi(g, 14, y - 22, 484, 44, 10); g.fillStyle = '#dff3e4'; g.fill(); }
+    g.fillStyle = fait ? '#0f8a3b' : '#1d2733'; g.font = `${fait ? 'bold ' : ''}28px system-ui, sans-serif`;
+    g.fillText((fait ? '✔ ' : '') + niv.nom, 30, y);
+    g.textAlign = 'right'; g.font = 'bold 28px system-ui, sans-serif';
+    g.fillStyle = fait ? '#0f8a3b' : '#8a5a00';
+    g.fillText(`${CASES[k]} pts`, 484, y); g.textAlign = 'left';
+    lignesTableau.push({ k, y0: y - 22, y1: y + 22 });
+    y += 50;
+  });
+  g.fillStyle = '#1d2733'; g.font = 'bold 30px system-ui, sans-serif';
+  g.fillText(`Total : ${compet.points} points`, 24, 838);
 }
 function nbEtoiles(pr) { const v = Object.values(pr.reussis || {}); return { n: v.length, or: v.filter(x => x === 'or').length }; }
 function dessinerListeJoueurs(g) {
@@ -514,6 +644,13 @@ function clicTableau(uv, estClassement = false) {
   if (state.choix) return;
   const l = lignesTableau.find(l => py >= l.y0 && py <= l.y1);
   if (!l) return;
+  if (compet && compet.etat === 'fin') return;
+  if (compet && compet.etat === 'jeu') {
+    // en compétition : on choisit librement un animal pas encore réussi
+    if (compet.faits.has(l.k)) { messageCourant = 'Cet animal est déjà gagné : choisis-en un autre.'; messageCouleur = '#c26a00'; dessinerEcran(); return; }
+    if (l.k !== state.niveau) allerNiveau(l.k);
+    return;
+  }
   if (!state.jeu) changerMode();
   allerNiveau(l.k);
   majBoutons();
@@ -554,12 +691,24 @@ function dessinerEcran() {
   }
   const niv = NIVEAUX[state.niveau];
   g.fillStyle = '#2b6aa3'; g.font = '30px system-ui, sans-serif';
+  if (compet && compet.etat !== 'attente') {
+    g.fillStyle = '#b3122a'; g.font = 'bold 32px system-ui, sans-serif';
+    g.fillText(`Compétition ${compet.code} · ${compet.etat === 'fin' ? 'terminé' : formatTemps(tempsRestant())} · ${pointsCompet()} pts`, 40, 44);
+  } else if (compet) {
+    g.fillStyle = '#b3122a'; g.font = 'bold 30px system-ui, sans-serif';
+    g.fillText(`Compétition ${compet.code} : en attente du départ…`, 40, 44);
+  } else
   g.fillText(MONDES[niv.monde], 40, 44);
   g.textAlign = 'right';
   g.fillText(`Niveau ${state.niveau + 1} / ${NIVEAUX.length}`, 984, 44);
   g.textAlign = 'left';
   g.fillStyle = '#b3122a'; g.font = 'bold 58px system-ui, sans-serif';
   g.fillText(niv.nom, 40, 104);
+  if (compet && compet.etat !== 'attente') {
+    g.textAlign = 'right'; g.fillStyle = '#8a5a00'; g.font = 'bold 34px system-ui, sans-serif';
+    g.fillText(compet.faits && compet.faits.has(state.niveau) ? 'déjà gagné' : `vaut ${CASES[state.niveau]} points`, 984, 104);
+    g.textAlign = 'left'; g.font = 'bold 58px system-ui, sans-serif';
+  }
   const med = state.reussis[state.niveau];
   if (med) etoile(g, 60 + g.measureText(niv.nom).width + 20, 102, 24, med === 'or' ? '#f5b301' : '#c9d1da', med === 'or' ? '#8a5a00' : '#6b7785');
 
@@ -838,11 +987,13 @@ function verifier() {
       dejaReussi = true;
       if (state.reussis[state.niveau] !== 'or') state.reussis[state.niveau] = state.aide ? 'argent' : 'or';
       fete(); carillon(); sauver();
+      if (compet && compet.etat === 'jeu') niveauReussiCompet();
     }
     messageCouleur = '#0f8a3b';
     messageCourant = state.aide
       ? (state.reussis[state.niveau] === 'or' ? 'Bravo ! (ton étoile d\u2019or est déjà gagnée)' : 'Bravo ! Étoile d\u2019argent. Sans aide : l\u2019or !')
       : 'Bravo ! Étoile d\u2019or gagnée !';
+    if (compet && compet.etat === 'jeu') messageCourant = `Bravo ! +${CASES[state.niveau]} points`;
   } else {
     dejaReussi = false;
     if (empile) { messageCourant = 'Pose les réglettes à plat, sans les empiler.'; messageCouleur = '#b3122a'; }
@@ -852,6 +1003,7 @@ function verifier() {
     else messageCourant = reste > 1 ? `Encore ${reste} cases grises à recouvrir.` : 'Encore 1 case grise à recouvrir.';
   }
   dessinerEcran();
+  if (compet && compet.etat === 'jeu') envoyerScore();
 }
 
 function changement() { verifier(); sauver(); }
@@ -860,6 +1012,11 @@ function allerNiveau(k) {
   state.niveau = (k + NIVEAUX.length) % NIVEAUX.length;
   state.indices = 0; state.commandeVue = false; state.aide = false; dejaReussi = false;
   viderPlateau(); viderIndices(); construireOmbre(); changement();
+  remplirPanierCompet();
+}
+// compétition avec « panier rempli d'avance » : les réglettes du bon de commande sont déposées à chaque animal
+function remplirPanierCompet() {
+  if (compet && compet.etat === 'jeu' && compet.panier && !(compet.faits && compet.faits.has(state.niveau))) commandePrete();
 }
 
 /* --- Confettis --- */
@@ -1004,6 +1161,11 @@ function majBoutons() {
   B.recom.visible = B.mode.visible = !state.choix;
   B.joueur.visible = !state.choix || !!state.joueur;
   TUILES_CHOIX.forEach(b => (b.visible = state.choix));
+  if (compet && compet.etat !== 'attente') {
+    // en compétition : pas d'aide, pas de saut de niveau, pas de changement de joueur
+    for (const k of ['prete', 'indice', 'cmd', 'mode', 'joueur']) B[k].visible = false;
+    if (compet.etat === 'fin') B.prec.visible = B.suiv.visible = false;
+  }
 }
 let confirmRecom = 0;
 function appuyer(b) {
@@ -1014,8 +1176,13 @@ function appuyer(b) {
   initAudio();
   b.scale.y = 0.5; setTimeout(() => (b.scale.y = 1), 150);
   switch (b.userData.action) {
-    case 'prec': allerNiveau(state.niveau - 1); break;
-    case 'suiv': allerNiveau(state.niveau + 1); break;
+    case 'prec':
+    case 'suiv': {
+      const sens = b.userData.action === 'suiv' ? 1 : -1;
+      if (compet && compet.etat === 'jeu') { const k = animalLibre(state.niveau, sens); if (k >= 0) allerNiveau(k); }
+      else allerNiveau(state.niveau + sens);
+      break;
+    }
     case 'prete': commandePrete(); break;
     case 'indice':
       state.indices = Math.min(state.indices + 1, NIVEAUX[state.niveau].sol.length);
@@ -1025,6 +1192,7 @@ function appuyer(b) {
         confirmRecom = 0; viderPlateau();
         if (state.jeu) { state.indices = 0; state.commandeVue = false; state.aide = false; viderIndices(); }
         changement();
+        remplirPanierCompet();
       } else {
         confirmRecom = t;
         setTimeout(() => { if (confirmRecom === t) { confirmRecom = 0; majBoutons(); } }, 2500);
@@ -1147,6 +1315,7 @@ function surDalle(pMonde) {
 }
 
 function prendre(i, cible, tenant) {
+  if (compet && compet.etat === 'fin') return;
   if (cible.userData.distributeur) {
     const r = creerReglette(cible.userData.n);
     r.position.copy(cible.position); r.quaternion.copy(cible.quaternion);
@@ -1377,6 +1546,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
   const hits = raycaster.intersectObject(o, true);
   const point = hits.length ? hits[0].point : o.getWorldPosition(new THREE.Vector3());
   const nouveau = !!o.userData.distributeur;
+  if (compet && compet.etat === 'fin') return;
   if (o.userData.distributeur) {
     // sur ordinateur, la nouvelle réglette arrive couchée sous le pointeur
     const r = creerReglette(o.userData.n);
@@ -1533,6 +1703,254 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 });
 
+/* ==================================================================
+   COMPÉTITION : messages échangés via un relais MQTT public (sur Internet,
+   fonctionne aussi en partage 4G). ?local dans l'adresse = test entre
+   onglets d'un même navigateur, sans réseau.
+   ================================================================== */
+const RELAIS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081'];
+const monId = Math.random().toString(36).slice(2, 10);
+const CASES = NIVEAUX.map(n => n.forme.join('').split('#').length - 1);
+
+async function connecter(code, recevoir, surEtat) {
+  const sujet = 'cuisenaire-ombres/v1/' + code;
+  if (new URLSearchParams(location.search).has('local')) {
+    const bc = new BroadcastChannel(sujet);
+    bc.onmessage = e => recevoir(e.data);
+    setTimeout(() => surEtat(true), 50);
+    return { envoyer: m => bc.postMessage({ ...m, de: monId }), fermer: () => bc.close() };
+  }
+  const { connect } = await import('https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.esm.js');
+  for (const url of RELAIS) {
+    const client = connect(url, { clientId: 'ombres_' + monId + '_' + Math.random().toString(36).slice(2, 6), connectTimeout: 6000, reconnectPeriod: 2000, keepalive: 30 });
+    const ok = await new Promise(res => {
+      const t = setTimeout(() => res(false), 7000);
+      client.once('connect', () => { clearTimeout(t); res(true); });
+    });
+    if (!ok) { client.end(true); continue; }
+    client.subscribe(sujet);
+    client.on('message', (_, buf) => { try { const m = JSON.parse(buf.toString()); if (m.de !== monId) recevoir(m); } catch (e) {} });
+    client.on('connect', () => surEtat(true));
+    client.on('offline', () => surEtat(false));
+    surEtat(true);
+    return { envoyer: m => client.publish(sujet, JSON.stringify({ ...m, de: monId })), fermer: () => client.end(true) };
+  }
+  throw new Error('aucun relais joignable');
+}
+const formatTemps = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const tempsRestant = () => compet && compet.fin ? (compet.fin - Date.now()) / 1000 : 0;
+function avatarURL(cleAv, taille = 96) {
+  const [a, c] = cleAv.split('-').map(Number);
+  const cv = document.createElement('canvas'); cv.width = cv.height = taille;
+  dessinerAvatar(cv.getContext('2d'), a, c, 4, 4, taille - 8);
+  return cv.toDataURL();
+}
+
+/* ---------------- Côté joueur ---------------- */
+const $ = id => document.getElementById(id);
+const pCompet = $('pCompet');
+function vueCompet(v) { ['cAccueil', 'cCode', 'cAttente'].forEach(id => ($(id).hidden = id !== v)); }
+$('btnCompet').onclick = () => {
+  if (arene) { $('arene').hidden = false; return; }
+  pCompet.hidden = !pCompet.hidden;
+  vueCompet(compet ? 'cAttente' : 'cAccueil');
+};
+document.querySelectorAll('.fermer[data-f]').forEach(b => (b.onclick = () => ($(b.dataset.f).hidden = true)));
+$('cRejoindre').onclick = () => {
+  vueCompet('cCode');
+  const moi = state.joueur || '0-0';
+  const [a, c] = moi.split('-').map(Number);
+  $('cMoi').innerHTML = `<img src="${avatarURL(moi)}" alt=""><span>Tu joues : <b>${nomJoueur(a, c)}</b></span>`;
+  $('cSaisie').focus();
+};
+$('cAvatar').onclick = () => { pCompet.hidden = true; ouvrirChoix(); };
+$('cSaisie').oninput = e => (e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ''));
+$('cValider').onclick = rejoindre;
+$('cSaisie').onkeydown = e => { if (e.key === 'Enter') rejoindre(); };
+$('cQuitter').onclick = () => quitterCompet();
+
+async function rejoindre() {
+  const code = $('cSaisie').value.trim();
+  if (code.length !== 4) { $('cSaisie').focus(); return; }
+  if (!state.joueur) choisirJoueur();
+  if (state.choix) fermerChoix();
+  compet = { code, etat: 'attente', points: 0, niveaux: 0, vu: 0 };
+  vueCompet('cAttente'); $('cEtat').textContent = 'Connexion au relais…';
+  try {
+    compet.lien = await connecter(code, recevoirJoueur, ok => { if (compet) compet.reseau = ok; majEtatJoueur(); });
+  } catch (e) {
+    $('cEtat').textContent = 'Impossible de se connecter (Internet ?). Réessaie.'; compet = null; return;
+  }
+  bonjour();
+  compet.battement = setInterval(() => { bonjour(); majEtatJoueur(); }, 4000);
+  majEtatJoueur(); dessinerEcran(); majBoutons();
+}
+function bonjour() { if (compet && compet.lien) compet.lien.envoyer({ t: 'joueur', id: monId, av: state.joueur, pts: pointsCompet(), niv: compet.niveaux, etat: compet.etat }); }
+function majEtatJoueur() {
+  if (!compet) return;
+  const vuRecemment = Date.now() - compet.vu < 7000;
+  $('cEtat').innerHTML = compet.etat === 'attente'
+    ? (vuRecemment ? `Partie <b>${compet.code}</b> trouvée ✔︎<br>En attente du départ donné par l'animateur…` : `Code <b>${compet.code}</b> : en attente de l'écran de l'animateur…`)
+    : compet.etat === 'jeu' ? `Partie <b>${compet.code}</b> en cours : ${pointsCompet()} points.` : `Partie terminée : ${pointsCompet()} points.`;
+}
+function recevoirJoueur(m) {
+  if (!compet) return;
+  if (m.t === 'arene') { compet.vu = Date.now(); majEtatJoueur(); }
+  if (m.t === 'depart' && compet.etat !== 'jeu') demarrerCompet(m);
+  if (m.t === 'fin' && compet.etat === 'jeu') terminerCompet();
+  if (m.t === 'annule') quitterCompet();
+}
+function demarrerCompet(m) {
+  compet.etat = 'jeu'; compet.fin = Date.now() + m.reste * 1000; compet.points = 0; compet.niveaux = 0; compet.faits = new Set();
+  compet.commandeAvant = state.commande; state.commande = !!m.commande; compet.panier = !!m.panier;
+  if (!state.jeu) changerMode();
+  if (state.choix) fermerChoix();
+  pCompet.hidden = true;
+  allerNiveau(0); majBoutons();
+  $('chrono').hidden = false;
+  compet.tic = setInterval(ticCompet, 250);
+  initAudio(); carillon();
+}
+function ticCompet() {
+  if (!compet || compet.etat !== 'jeu') return;
+  const r = tempsRestant();
+  $('chrono').textContent = `⏱ ${formatTemps(r)} · ${pointsCompet()} pts`;
+  if (Math.floor(r) !== compet.derniereSeconde) { compet.derniereSeconde = Math.floor(r); dessinerEcran(); }
+  if (r <= 0) terminerCompet();
+}
+const pointsCompet = () => compet ? compet.points : 0;   // seuls les animaux terminés rapportent des points
+let envoiPrevu = null;
+function envoyerScore() {
+  if (envoiPrevu) return;
+  envoiPrevu = setTimeout(() => { envoiPrevu = null; bonjour(); }, 400);
+}
+function niveauReussiCompet() {
+  if (compet.faits.has(state.niveau)) return;
+  compet.faits.add(state.niveau);
+  compet.points += CASES[state.niveau]; compet.niveaux++;
+  messageCourant = `Bravo ! +${CASES[state.niveau]} points`; messageCouleur = '#0f8a3b';
+  bonjour();
+  const fait = state.niveau;
+  setTimeout(() => {
+    if (!compet || compet.etat !== 'jeu' || state.niveau !== fait) return;   // le joueur a déjà choisi un autre animal
+    const suivant = animalLibre(fait, 1);
+    if (suivant < 0) { terminerCompet(true); return; }
+    allerNiveau(suivant);
+  }, 1600);
+}
+// prochain animal pas encore réussi pendant la compétition, dans le sens donné (−1 si tous faits)
+function animalLibre(depuis, sens) {
+  for (let d = 1; d <= NIVEAUX.length; d++) {
+    const k = (depuis + sens * d + NIVEAUX.length * 2) % NIVEAUX.length;
+    if (!compet.faits.has(k)) return k;
+  }
+  return -1;
+}
+function terminerCompet(tousFaits = false) {
+  if (!compet || compet.etat === 'fin') return;
+  compet.points = pointsCompet(); compet.etat = 'fin';
+  clearInterval(compet.tic);
+  [0, 1].forEach(i => { if (prises[i]) lacher(i); });
+  $('chrono').textContent = `🏁 ${compet.points} points`;
+  messageCourant = tousFaits ? `Tous les animaux sont faits ! ${compet.points} points.` : `Temps écoulé ! ${compet.points} points.`;
+  messageCouleur = '#b3122a';
+  bonjour(); dessinerEcran(); majBoutons(); majEtatJoueur(); carillon();
+}
+function quitterCompet() {
+  if (!compet) return;
+  clearInterval(compet.tic); clearInterval(compet.battement);
+  if (compet.lien) compet.lien.fermer();
+  if (compet.commandeAvant !== undefined) state.commande = compet.commandeAvant;
+  compet = null;
+  $('chrono').hidden = true; pCompet.hidden = true;
+  majBoutons(); changement();
+}
+
+/* ---------------- Côté animateur ---------------- */
+$('cAnimer').onclick = ouvrirArene;
+$('aFermer').onclick = () => {
+  if (arene && arene.etat === 'jeu' && !confirm('Arrêter la partie en cours ?')) return;
+  if (arene) { arene.lien && arene.lien.envoyer({ t: 'annule' }); arene.lien && arene.lien.fermer(); clearInterval(arene.tic); }
+  arene = null; $('arene').hidden = true;
+};
+document.querySelectorAll('#aReglages .choix').forEach(b => (b.onclick = () => {
+  const groupe = b.dataset.d ? '[data-d]' : b.dataset.c ? '[data-c]' : '[data-p]';
+  document.querySelectorAll('#aReglages ' + groupe).forEach(x => x.classList.toggle('actif', x === b));
+}));
+$('aLancer').onclick = () => {
+  if (!arene) return;
+  arene.duree = +document.querySelector('#aReglages [data-d].actif').dataset.d;
+  arene.commande = document.querySelector('#aReglages [data-c].actif').dataset.c === '1';
+  arene.panier = document.querySelector('#aReglages [data-p].actif').dataset.p === '1';
+  arene.fin = Date.now() + arene.duree * 1000; arene.etat = 'jeu';
+  for (const j of Object.values(arene.joueurs)) { j.pts = 0; j.niv = 0; }
+  arene.lien.envoyer({ t: 'depart', reste: arene.duree, commande: arene.commande, panier: arene.panier });
+  $('aReglages').hidden = true; $('aChrono').hidden = false; $('aNouvelle').hidden = true;
+  initAudio(); carillon(); majArene();
+};
+$('aNouvelle').onclick = () => {
+  arene.etat = 'attente'; arene.joueurs = {};
+  $('aReglages').hidden = false; $('aChrono').hidden = true; $('aNouvelle').hidden = true; majArene();
+};
+async function ouvrirArene() {
+  pCompet.hidden = true;
+  const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const code = Array.from({ length: 4 }, () => L[Math.floor(Math.random() * L.length)]).join('');
+  arene = { code, etat: 'attente', joueurs: {}, reseau: false };
+  $('aCode').textContent = code; $('arene').hidden = false;
+  $('aReglages').hidden = false; $('aChrono').hidden = true; $('aNouvelle').hidden = true;
+  majArene();
+  try {
+    arene.lien = await connecter(code, recevoirArene, ok => { if (arene) { arene.reseau = ok; majArene(); } });
+  } catch (e) { $('aReseau').textContent = '⚠︎ Pas de connexion au relais : vérifie Internet puis rouvre la partie.'; return; }
+  arene.tic = setInterval(() => {
+    if (!arene) return;
+    arene.lien.envoyer({ t: 'arene', etat: arene.etat });
+    if (arene.etat === 'jeu') {
+      // un joueur arrivé en retard reçoit le départ avec le temps restant
+      arene.lien.envoyer({ t: 'depart', reste: (arene.fin - Date.now()) / 1000, commande: arene.commande, panier: arene.panier });
+      if (Date.now() >= arene.fin) { arene.etat = 'fin'; arene.lien.envoyer({ t: 'fin' }); $('aNouvelle').hidden = false; carillon(); }
+    }
+    majArene();
+  }, 1000);
+}
+function recevoirArene(m) {
+  if (!arene || m.t !== 'joueur' || !m.av) return;
+  const j = arene.joueurs[m.id] || (arene.joueurs[m.id] = { av: m.av, img: avatarURL(m.av) });
+  if (j.av !== m.av) { j.av = m.av; j.img = avatarURL(m.av); }
+  if (arene.etat !== 'attente' || m.etat === 'attente') { j.pts = m.pts || 0; j.niv = m.niv || 0; }
+  j.vu = Date.now(); j.fini = m.etat === 'fin';
+  majArene();
+}
+function majArene() {
+  if (!arene) return;
+  $('aReseau').textContent = arene.reseau ? `✔︎ Connecté · ${Object.keys(arene.joueurs).length} joueur(s)` : 'Connexion au relais…';
+  if (arene.etat !== 'attente') $('aChrono').textContent = arene.etat === 'fin' ? 'Terminé !' : formatTemps((arene.fin - Date.now()) / 1000);
+  const liste = Object.values(arene.joueurs).sort((x, y) => (y.pts || 0) - (x.pts || 0));
+  const max = Math.max(1, ...liste.map(j => j.pts || 0));
+  // noms : animal + casquette, avec un numéro si deux joueurs ont le même avatar
+  const vus = {};
+  const nom = j => { const [a, c] = j.av.split('-').map(Number); vus[j.av] = (vus[j.av] || 0) + 1; return nomJoueur(a, c) + (vus[j.av] > 1 ? ' n°' + vus[j.av] : ''); };
+  let html = '';
+  // rangs avec ex æquo
+  const rangs = []; liste.forEach((j, i) => rangs.push(i && (j.pts || 0) === (liste[i - 1].pts || 0) ? rangs[i - 1] : i + 1));
+  if (arene.etat === 'fin' && liste.length) {
+    const ordre = [1, 0, 2];
+    html += '<div class="podium">' + ordre.map((i, k) => liste[i] ? `<div><img src="${liste[i].img}" alt=""><div class="marche" style="height:${[110, 160, 80][k]}px;line-height:${[110, 160, 80][k]}px">${rangs[i]}</div>${liste[i].pts || 0} pts</div>` : '<div></div>').join('') + '</div>';
+  }
+  if (!liste.length) html += `<div class="ligne" style="grid-template-columns:1fr">En attente des joueurs… Code : <b>${arene.code}</b></div>`;
+  let rang = 0, prec = null;
+  liste.forEach((j, i) => {
+    if (prec === null || (j.pts || 0) !== prec) rang = i + 1;
+    prec = j.pts || 0;
+    const absent = Date.now() - (j.vu || 0) > 15000;
+    html += `<div class="ligne r${rang}${absent ? ' absent' : ''}"><div class="rang">${rang}</div><img src="${j.img}" alt="">
+      <div>${nom(j)}<div class="barre"><i style="width:${100 * (j.pts || 0) / max}%"></i></div></div>
+      <div>${j.niv || 0} ${(j.niv || 0) > 1 ? 'animaux' : 'animal'}${j.fini ? ' ✔︎' : ''}</div><div class="pts">${j.pts || 0} pts</div></div>`;
+  });
+  $('aListe').innerHTML = html;
+}
+
 // Petit accès de test depuis la console : CUISENAIRE.resoudre() pose la solution
 window.CUISENAIRE = {
   resoudre() {
@@ -1547,7 +1965,7 @@ window.CUISENAIRE = {
     }
     changement();
   },
-  niveau: k => allerNiveau(k), state, appuyer: nom => appuyer(B[nom]), clicTableau,
+  niveau: k => allerNiveau(k), state, compet: () => compet, arene: () => arene, appuyer: nom => appuyer(B[nom]), clicTableau,
   tuile: a => appuyer(TUILES_CHOIX.find(b => b.userData.action === a)), profils: () => profils,
 };
 </script>
