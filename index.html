@@ -3,54 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Mission Cuisenaire – réglettes en réalité virtuelle</title>
+<title>Les ombres des animaux</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#b3122a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ombres animaux">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #dfe7ef; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
   canvas { display: block; touch-action: none; }
   #panneau {
-    position: absolute; top: 12px; left: 12px; max-width: 380px;
-    background: rgba(255,255,255,.92); border-radius: 14px; padding: 14px 16px;
+    position: absolute; top: 12px; left: 12px; max-width: 390px;
+    background: rgba(255,255,255,.93); border-radius: 14px; padding: 14px 16px;
     box-shadow: 0 4px 18px rgba(0,0,0,.15); color: #1d2733; font-size: 14px; line-height: 1.4;
   }
-  #panneau h1 { font-size: 17px; margin: 0 0 8px; color: #b3122a; }
-  .xrbtn {
-    display: block; width: 100%; margin: 6px 0; padding: 11px 12px; font-size: 15px; font-weight: 600;
-    border: 0; border-radius: 10px; color: #fff; cursor: pointer;
-  }
-  #btnVR { background: #2149c9; }
-  #btnAR { background: #0f8a3b; }
+  #panneau h1 { font-size: 17px; margin: 0; color: #b3122a; flex: 1; }
+  #entete { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+  #replier { border: 0; background: #eef1f5; border-radius: 8px; width: 30px; height: 28px; font-size: 18px; line-height: 1; cursor: pointer; color: #1d2733; }
+  #contenu { margin-top: 8px; }
+  #panneau.replie { padding: 8px 12px; background: rgba(255,255,255,.8); }
+  #panneau.replie #contenu { display: none; }
+  .xrbtn { display: block; width: 100%; margin: 6px 0; padding: 11px 12px; font-size: 15px; font-weight: 600; border: 0; border-radius: 10px; color: #fff; cursor: pointer; }
+  #btnVR { background: #2149c9; } #btnAR { background: #0f8a3b; }
   .xrbtn:disabled { background: #9aa5b1; cursor: not-allowed; }
   #msg { font-size: 12.5px; color: #8a1b1b; margin: 4px 0; }
-  details { margin-top: 8px; }
-  summary { cursor: pointer; font-weight: 600; }
+  details { margin-top: 8px; } summary { cursor: pointer; font-weight: 600; }
   ul { padding-left: 18px; margin: 6px 0; }
+  #vues { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; }
+  #vues button { border: 0; border-radius: 12px; padding: 12px 16px; font-size: 16px; font-weight: 600; background: rgba(255,255,255,.9); color: #1d2733; box-shadow: 0 3px 12px rgba(0,0,0,.15); cursor: pointer; }
+  #btnInstaller { position: absolute; top: 12px; right: 68px; height: 46px; border-radius: 23px; border: 0; padding: 0 16px;
+    background: #0f8a3b; color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 3px 12px rgba(0,0,0,.25); cursor: pointer; }
+  #btnInstaller[hidden], #astuceIOS[hidden] { display: none; }
+  #astuceIOS { position: absolute; top: 66px; right: 12px; width: min(330px, calc(100vw - 24px)); background: #fff; border-radius: 14px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.2); padding: 12px 14px; font-size: 14.5px; line-height: 1.45; color: #1d2733; }
+  #btnAide { position: absolute; top: 12px; right: 12px; width: 46px; height: 46px; border-radius: 50%; border: 0;
+    background: #b3122a; color: #fff; font-size: 24px; font-weight: 700; box-shadow: 0 3px 12px rgba(0,0,0,.25); cursor: pointer; }
+  #notice { position: absolute; top: 66px; right: 12px; width: min(420px, calc(100vw - 24px)); max-height: calc(100vh - 150px); overflow: auto;
+    background: rgba(255,255,255,.97); border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.2); color: #1d2733; font-size: 14.5px; line-height: 1.45; padding: 12px 16px; }
+  #notice[hidden] { display: none; }
+  .nt-tete { display: flex; justify-content: space-between; align-items: center; font-size: 17px; color: #b3122a; }
+  #fermerAide { border: 0; background: #eef1f5; border-radius: 8px; width: 32px; height: 30px; cursor: pointer; font-size: 15px; }
+  .onglets { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 6px; }
+  .onglets button { border: 1px solid #c9d1db; background: #f6f8fa; border-radius: 999px; padding: 6px 11px; font-size: 13.5px; cursor: pointer; color: #1d2733; }
+  .onglets button.actif { background: #b3122a; border-color: #b3122a; color: #fff; font-weight: 600; }
+  #notice section { display: none; } #notice section.actif { display: block; }
+  #notice p { margin: 6px 0; }
   kbd { background: #eef1f5; border: 1px solid #c9d1db; border-radius: 4px; padding: 0 4px; font-size: 12px; }
 </style>
 </head>
 <body>
 <div id="panneau">
-  <h1>Mission Cuisenaire · réglettes 3D</h1>
+  <div id="entete" title="Afficher / masquer"><h1>Les ombres des animaux</h1><button id="replier" aria-label="Afficher ou masquer">–</button></div>
+  <div id="contenu">
   <button class="xrbtn" id="btnVR" disabled>Entrer en réalité virtuelle</button>
   <button class="xrbtn" id="btnAR" disabled>Entrer en réalité mixte (sur ta table)</button>
   <div id="msg"></div>
-  <details>
-    <summary>Mode d'emploi</summary>
-    <b>Dans le casque (mains ou manettes)</b>
-    <ul>
-      <li><b>Pince</b> pouce + index (ou gâchette) près d'une réglette pour l'attraper, relâche pour la poser.</li>
-      <li>Pince <b>de loin</b> avec le rayon pour attraper une réglette éloignée.</li>
-      <li>Prends une réglette dans <b>l'escalier</b> du fond : tu en obtiens une nouvelle.</li>
-      <li>Pose-la dans la <b>poubelle</b> rouge pour la supprimer.</li>
-      <li>Attrape le <b>bord du plateau</b> pour le déplacer (pratique en réalité mixte pour le poser sur ta vraie table).</li>
-      <li>Appuie du bout de l'index sur les <b>boutons</b> du plateau.</li>
-    </ul>
-    <b>Sur ordinateur</b>
-    <ul>
-      <li>Glisser une réglette pour la déplacer, glisser le fond pour tourner la vue, molette pour zoomer.</li>
-      <li><kbd>R</kbd> ou clic droit : tourner de 90°, <kbd>V</kbd> : redresser / coucher, <kbd>Suppr</kbd> : supprimer.</li>
-    </ul>
-  </details>
+  </div>
 </div>
+<button id="btnInstaller" hidden>📲 Installer</button>
+<div id="astuceIOS" hidden>Pour installer l'application sur l'iPad : touche <b>Partager</b> (le carré avec la flèche), puis <b>« Sur l'écran d'accueil »</b>. <button id="fermerIOS" style="float:right;border:0;background:#eef1f5;border-radius:8px;padding:4px 10px;margin-top:6px;cursor:pointer">OK</button></div>
+<button id="btnAide" aria-label="Notice">?</button>
+<div id="notice" hidden>
+  <div class="nt-tete"><b>Notice</b><button id="fermerAide" aria-label="Fermer">✕</button></div>
+  <div class="onglets">
+    <button data-o="jeu">🧩 Le jeu</button>
+    <button data-o="ordi">🖥️ Ordinateur</button>
+    <button data-o="tablette">📱 Tablette</button>
+    <button data-o="casque">🥽 Casque</button>
+  </div>
+  <section data-o="jeu">
+    <p>Une <b>ombre grise d'animal</b> est dessinée sur le plateau. Recouvre-la entièrement avec des réglettes <b>posées à plat</b>, sans dépasser. Quand il ne reste plus de gris, c'est gagné !</p>
+    <ul>
+      <li><b>Commande : oui</b> → utilise exactement les réglettes du bon de commande. <b>Commande : non</b> → réglettes libres.</li>
+      <li><b>Commande prête</b> : les bonnes réglettes arrivent dans le panier.</li>
+      <li><b>Indice</b> : une réglette de la solution apparaît en transparence (une de plus à chaque appui).</li>
+      <li>⭐ <b>Étoile d'or</b> sans aide, <b>étoile d'argent</b> avec aide. Refais un niveau sans aide pour gagner l'or.</li>
+      <li><b>Joueurs</b> : choisis un animal et une couleur de casquette. Chaque joueur garde ses étoiles ; le classement est à droite.</li>
+      <li><b>Mode : bac à sable</b> : plus d'ombre, construction libre.</li>
+      <li>L'<b>escalier</b> du fond donne de nouvelles réglettes ; la <b>poubelle</b> rouge les supprime.</li>
+    </ul>
+  </section>
+  <section data-o="ordi">
+    <ul>
+      <li><b>Glisser</b> une réglette : la déplacer.</li>
+      <li><b>Clic</b> sur une réglette (sans glisser), clic droit ou touche <kbd>R</kbd> : quart de tour.</li>
+      <li><kbd>V</kbd> : redresser / coucher la réglette ; <kbd>Suppr</kbd> : la supprimer.</li>
+      <li>Glisser le fond : tourner la vue ; molette : zoomer.</li>
+      <li>En bas à droite : <b>Vue de dessus</b> et <b>Recadrer</b>.</li>
+      <li><b>Installer</b> (Chrome, Edge) : bouton vert « Installer » en haut, ou icône d'installation dans la barre d'adresse. L'application s'ouvre ensuite dans sa propre fenêtre, même sans Internet.</li>
+    </ul>
+  </section>
+  <section data-o="tablette">
+    <ul>
+      <li><b>Fais glisser</b> une réglette avec le doigt pour la déplacer.</li>
+      <li><b>Touche</b> une réglette (sans glisser) : quart de tour.</li>
+      <li>Pendant que tu tiens une réglette, pose un <b>2<sup>e</sup> doigt</b> sur l'écran : elle tourne aussi.</li>
+      <li><b>Touche l'escalier</b> pour obtenir une nouvelle réglette.</li>
+      <li>Un doigt sur le fond : tourner la vue ; deux doigts : zoomer.</li>
+      <li>En bas à droite : <b>Vue de dessus</b> et <b>Recadrer</b> si la vue est perdue.</li>
+      <li><b>Installer</b> : sur Android, bouton vert « Installer » en haut. Sur iPad : Partager → « Sur l'écran d'accueil ». L'application marche ensuite même sans Internet.</li>
+    </ul>
+  </section>
+  <section data-o="casque">
+    <ul>
+      <li>Ouvre la page dans le navigateur du Quest, puis <b>Entrer en réalité mixte</b> (le plateau sur ta vraie table) ou <b>en réalité virtuelle</b>.</li>
+      <li><b>Pince</b> pouce + index (ou gâchette) tout près d'une réglette pour l'attraper ; relâche pour la poser.</li>
+      <li>De loin : vise avec le rayon et pince.</li>
+      <li>Appuie du <b>bout de l'index</b> sur les boutons du plateau.</li>
+      <li>Attrape le <b>bord du plateau</b> pour le déplacer ; bouton <b>Recentrer</b> pour le ramener devant toi.</li>
+      <li>Photo : bouton Meta + gâchette, ou menu Appareil photo.</li>
+      <li><b>Installer</b> : bouton vert « Installer » s'il apparaît, ou menu du navigateur du Quest → installer l'application. Elle se range alors dans la bibliothèque du casque.</li>
+    </ul>
+  </section>
+</div>
+<div id="vues"><button id="btnVue">Vue de dessus</button><button id="btnCadre">Recadrer</button></div>
 
 <script type="importmap">
 { "imports": {
@@ -66,15 +134,50 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
 import { XRHandModelFactory } from 'three/addons/webxr/XRHandModelFactory.js';
 
+/* ==================================================================
+   Niveaux : chaque ombre est donnée avec une solution (qui fixe le bon
+   de commande). Ligne du haut de la forme = côté éloigné du plateau.
+   sol : [longueur, ligne, colonne, 'h' (horizontale) | 'v' (verticale)]
+   ================================================================== */
+const NIVEAUX = [
+  { nom: "Le serpent", monde: 1, forme: [".........###", ".........#..", "##########.."],
+    sol: [[3, 0, 9, "h"], [2, 1, 9, "v"], [9, 2, 0, "h"]] },
+  { nom: "Le poisson", monde: 1, forme: [".#####..#", "#########", ".#####..#"],
+    sol: [[5, 0, 1, "h"], [3, 0, 8, "v"], [8, 1, 0, "h"], [5, 2, 1, "h"]] },
+  { nom: "Le canard", monde: 1, forme: [".....##..", ".....####", "#....##..", "#######..", ".#####..."],
+    sol: [[5, 0, 5, "v"], [4, 0, 6, "v"], [2, 1, 7, "h"], [2, 2, 0, "v"], [4, 3, 1, "h"], [4, 4, 1, "h"]] },
+  { nom: "La poule", monde: 1, forme: ["..##.....", ".###.....", "####...##", ".#######.", "..######.", "...#..#..", "...#..#.."],
+    sol: [[5, 0, 2, "v"], [7, 0, 3, "v"], [3, 1, 1, "v"], [1, 2, 0, "h"], [2, 2, 7, "h"], [4, 3, 4, "h"], [4, 4, 4, "h"], [2, 5, 6, "v"]] },
+  { nom: "Le chat", monde: 2, forme: ["#.#.........", "###.........", "###........#", ".###.......#", ".##########.", ".##########.", ".#.#....#.#.", ".#.#....#.#."],
+    sol: [[3, 0, 0, "v"], [6, 0, 2, "v"], [7, 1, 1, "v"], [2, 2, 11, "v"], [5, 3, 3, "v"], [7, 4, 4, "h"], [7, 5, 4, "h"], [2, 6, 8, "v"], [2, 6, 10, "v"]] },
+  { nom: "L'escargot", monde: 2, forme: ["....####.....", "...######..#.#", "...######..###", "...######..##.", "##############"],
+    sol: [[4, 0, 4, "h"], [6, 1, 3, "h"], [3, 1, 11, "v"], [2, 1, 13, "v"], [6, 2, 3, "h"], [2, 2, 12, "v"], [6, 3, 3, "h"], [10, 4, 0, "h"], [4, 4, 10, "h"]] },
+  { nom: "Le lapin", monde: 2, forme: [".#.#......", ".#.#......", ".###......", "####......", ".####.###.", "..#######.", "..########", "..#######.", "...#....#."],
+    sol: [[5, 0, 1, "v"], [9, 0, 3, "v"], [6, 2, 2, "v"], [1, 3, 0, "h"], [4, 4, 4, "v"], [4, 4, 6, "v"], [4, 4, 7, "v"], [5, 4, 8, "v"], [3, 5, 5, "v"], [1, 6, 9, "h"]] },
+  { nom: "Le cochon", monde: 2, forme: ["..#.....#.....", ".##.....##....", "############..", "############.#", "#############.", ".###########..", "..##.....##...", "..##.....##..."],
+    sol: [[8, 0, 2, "v"], [6, 0, 8, "v"], [5, 1, 1, "v"], [7, 1, 9, "v"], [3, 2, 0, "v"], [6, 2, 3, "v"], [4, 2, 4, "h"], [6, 2, 10, "v"], [4, 2, 11, "v"], [4, 3, 4, "h"], [1, 3, 13, "h"], [4, 4, 4, "h"], [1, 4, 12, "h"], [4, 5, 4, "h"]] },
+  { nom: "La tortue", monde: 2, forme: [".....#####.......", "....#######......", "...#########.###.", "...##########...#", "..###########.###", "##############...", "...##.....##....."],
+    sol: [[6, 0, 5, "v"], [6, 0, 6, "v"], [6, 0, 7, "v"], [6, 0, 8, "v"], [6, 0, 9, "v"], [6, 1, 4, "v"], [6, 1, 10, "v"], [5, 2, 3, "v"], [5, 2, 11, "v"], [3, 2, 13, "h"], [3, 3, 12, "v"], [2, 3, 16, "v"], [2, 4, 2, "v"], [2, 4, 14, "h"], [2, 5, 0, "h"], [1, 5, 13, "h"]] },
+  { nom: "La girafe", monde: 3, forme: ["..........##.", ".........####", ".........##..", ".........#...", ".........#...", ".........#...", ".........#...", "..#########..", ".##########..", "..#########..", "..#.#....#.#.", "..#.#....#.#.", "..#.#....#.#."],
+    sol: [[3, 0, 10, "v"], [2, 0, 11, "v"], [6, 1, 9, "v"], [1, 1, 12, "h"], [9, 7, 2, "h"], [10, 8, 1, "h"], [9, 9, 2, "h"], [3, 10, 2, "v"], [3, 10, 4, "v"], [3, 10, 9, "v"], [3, 10, 11, "v"]] },
+  { nom: "Le crocodile", monde: 3, forme: ["...........##.##.....", "...........#######...", "###.......##########.", ".#####################", ".###################..", "...##.##......##.##..."],
+    sol: [[5, 0, 11, "v"], [5, 0, 12, "v"], [2, 0, 14, "h"], [5, 1, 13, "h"], [3, 2, 0, "h"], [3, 2, 10, "v"], [7, 2, 13, "h"], [9, 3, 1, "h"], [9, 3, 13, "h"], [9, 4, 1, "h"], [7, 4, 13, "h"], [2, 5, 3, "h"], [2, 5, 6, "h"], [2, 5, 14, "h"], [2, 5, 17, "h"]] },
+  { nom: "L'éléphant", monde: 3, forme: ["....########......", "...##########.....", "..############.##.", ".##############..#", ".##############...", "##.############...", "#..###.....###....", "#..###.....###...."],
+    sol: [[8, 0, 4, "h"], [10, 1, 3, "h"], [10, 2, 2, "h"], [6, 2, 12, "v"], [6, 2, 13, "v"], [2, 2, 15, "h"], [10, 3, 1, "h"], [5, 3, 11, "v"], [3, 3, 14, "v"], [1, 3, 17, "h"], [10, 4, 1, "h"], [3, 5, 0, "v"], [1, 5, 1, "h"], [8, 5, 3, "h"], [3, 6, 3, "h"], [3, 7, 3, "h"]] },
+  { nom: "Le dromadaire", monde: 3, forme: [".......##..........", "......####.......##", ".....######......##", "....########....##.", ".#############..#..", "################...", "#.############.....", "..#..#.....#..#....", "..#..#.....#..#....", "..#..#.....#..#...."],
+    sol: [[7, 0, 7, "v"], [7, 0, 8, "v"], [6, 1, 6, "v"], [6, 1, 9, "v"], [3, 1, 17, "v"], [2, 1, 18, "v"], [8, 2, 5, "v"], [5, 2, 10, "v"], [4, 3, 4, "v"], [7, 3, 11, "v"], [2, 3, 16, "v"], [2, 4, 1, "v"], [6, 4, 2, "v"], [3, 4, 3, "v"], [3, 4, 12, "v"], [3, 4, 13, "v"], [2, 5, 0, "v"], [2, 5, 14, "h"], [3, 7, 14, "v"]] }
+];
+
+const MONDES = { 1: 'Monde 1 · Premiers pas', 2: 'Monde 2 · La ferme et le jardin', 3: 'Monde 3 · Grand safari' };
+
 /* ------------------------------------------------------------------
    Réglages
    ------------------------------------------------------------------ */
-const U = 0.03;              // taille de la réglette blanche : 3 cm (échelle ×3)
-const BW = 24, BD = 14;      // zone de travail quadrillée : 24 × 14 unités
-const TOL = 0.02;            // tolérance de saisie (m)
-const STORE = 'cuisenaire-xr-v1';
+const U = 0.03;              // réglette blanche : 3 cm (échelle ×3)
+const BW = 24, BD = 14;      // zone quadrillée : 24 × 14 unités
+const TOL = 0.02;
+const STORE = 'cuisenaire-xr-v2';
 
-// Couleurs reprises du préambule LaTeX (c1 … c10)
 const REGLETTES = {
   1:  { c: '#f7f7f4', t: '#222', nom: 'blanche' },
   2:  { c: '#ff0000', t: '#fff', nom: 'rouge' },
@@ -88,7 +191,7 @@ const REGLETTES = {
   10: { c: '#ff8000', t: '#222', nom: 'orange' },
 };
 
-const state = { gravite: true, nombres: false };
+const state = { gravite: true, nombres: false, jeu: true, niveau: 0, commande: true, commandeVue: false, indices: 0, aide: false, reussis: {}, choix: false, joueur: null };   // reussis[niveau] = 'or' (sans aide) | 'argent' (avec aide)
 
 /* ------------------------------------------------------------------
    Rendu, scène, caméra
@@ -107,9 +210,15 @@ const FOND = new THREE.Color('#dfe7ef');
 scene.background = FOND;
 
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.01, 50);
-camera.position.set(0, 1.32, 0.62);
+const VUES = {
+  '3d':     { pos: new THREE.Vector3(0, 1.66, 1.08), cible: new THREE.Vector3(0, 0.92, -0.14) },
+  'dessus': { pos: new THREE.Vector3(0, 2.02, 0.5),  cible: new THREE.Vector3(0, 0.84, -0.06) },
+};
+let vue = '3d';
+const CAM0 = VUES['3d'].pos, CIBLE0 = VUES['3d'].cible;
+camera.position.copy(CAM0);
 const orbit = new OrbitControls(camera, renderer.domElement);
-orbit.target.set(0, 0.8, -0.08);
+orbit.target.copy(CIBLE0);
 orbit.enableDamping = true;
 orbit.update();
 
@@ -117,11 +226,10 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x8e9aa8, 1.7));
 const soleil = new THREE.DirectionalLight(0xffffff, 1.9);
 soleil.castShadow = true;
 soleil.shadow.mapSize.set(1024, 1024);
-Object.assign(soleil.shadow.camera, { left: -0.55, right: 0.55, top: 0.55, bottom: -0.55, near: 0.2, far: 4 });
+Object.assign(soleil.shadow.camera, { left: -0.7, right: 0.7, top: 0.7, bottom: -0.7, near: 0.2, far: 4 });
 soleil.shadow.bias = -0.0005;
 scene.add(soleil, soleil.target);
 
-// Décor (masqué en réalité mixte)
 const decor = new THREE.Group();
 const sol = new THREE.Mesh(new THREE.CircleGeometry(5, 48), new THREE.MeshStandardMaterial({ color: '#c3ced9', roughness: 1 }));
 sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true;
@@ -131,18 +239,23 @@ decor.add(gridSol);
 scene.add(decor);
 
 /* ------------------------------------------------------------------
-   Utilitaires : textures de texte
+   Utilitaires
    ------------------------------------------------------------------ */
-function texteTexture(lignes, { w = 512, h = 128, fond = null, couleur = '#222', taille = 64, gras = true, align = 'center' } = {}) {
+function texteTexture(lignes, { w = 512, h = 128, fond = null, couleur = '#222', taille = 64, gras = true } = {}) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   const g = cv.getContext('2d');
   if (fond) { g.fillStyle = fond; g.fillRect(0, 0, w, h); }
   g.fillStyle = couleur;
   g.font = `${gras ? 'bold ' : ''}${taille}px system-ui, sans-serif`;
-  g.textAlign = align; g.textBaseline = 'middle';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
   const L = Array.isArray(lignes) ? lignes : [lignes];
   const pas = h / L.length;
-  L.forEach((s, k) => g.fillText(s, align === 'center' ? w / 2 : 20, pas * (k + 0.5)));
+  L.forEach((s, k) => {
+    let t = taille;   // réduit la police si le texte est trop large
+    while (t > 12 && g.measureText(s).width > w * 0.92) { t -= 2; g.font = `${gras ? 'bold ' : ''}${t}px system-ui, sans-serif`; }
+    g.fillText(s, w / 2, pas * (k + 0.5));
+    g.font = `${gras ? 'bold ' : ''}${taille}px system-ui, sans-serif`;
+  });
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
@@ -150,66 +263,329 @@ function texteTexture(lignes, { w = 512, h = 128, fond = null, couleur = '#222',
 }
 const sansRaycast = o => { o.raycast = () => {}; return o; };
 
+// Son de réussite (WebAudio), créé au premier geste de l'utilisateur
+let audio = null;
+function initAudio() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {} }
+function carillon() {
+  if (!audio) return;
+  const t0 = audio.currentTime;
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, k) => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t0 + k * 0.12);
+    g.gain.exponentialRampToValueAtTime(0.25, t0 + k * 0.12 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + k * 0.12 + 0.5);
+    o.connect(g).connect(audio.destination);
+    o.start(t0 + k * 0.12); o.stop(t0 + k * 0.12 + 0.55);
+  });
+}
+addEventListener('pointerdown', initAudio);
+
 /* ------------------------------------------------------------------
-   Plateau
+   Plateau (repère : x vers la droite, z vers l'utilisateur, y vers le haut)
    ------------------------------------------------------------------ */
 const plateau = new THREE.Group();
-plateau.position.set(0, 0.8, -0.08);
+plateau.position.set(0, 0.8, -0.04);
 scene.add(plateau);
 
-const xMin = (-BW / 2 - 1) * U, xMax = (BW / 2 + 7) * U;
-const zMin = (-BD / 2 - 3) * U, zMax = (BD / 2 + 3.6) * U;
+const xMin = -19 * U, xMax = 19 * U, zMin = -11 * U, zMax = 11 * U;
 const dalle = new THREE.Mesh(
   new THREE.BoxGeometry(xMax - xMin, 0.02, zMax - zMin),
   new THREE.MeshStandardMaterial({ color: '#dcbf93', roughness: 0.85 })
 );
-dalle.position.set((xMin + xMax) / 2, -0.0101, (zMin + zMax) / 2);
-dalle.receiveShadow = true;
-dalle.castShadow = true;
-dalle.userData.isDalle = true;
+dalle.position.set(0, -0.0101, 0);
+dalle.receiveShadow = true; dalle.castShadow = true;
 plateau.add(dalle);
 const dalleHalf = new THREE.Vector3((xMax - xMin) / 2, 0.01, (zMax - zMin) / 2);
 
-// Quadrillage de la zone de travail
+// Quadrillage
 {
   const pts = [];
   for (let i = -BW / 2; i <= BW / 2; i++) pts.push(i * U, 0, -BD / 2 * U, i * U, 0, BD / 2 * U);
   for (let j = -BD / 2; j <= BD / 2; j++) pts.push(-BW / 2 * U, 0, j * U, BW / 2 * U, 0, j * U);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  const lignes = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: '#a98454', transparent: true, opacity: 0.55 }));
-  lignes.position.y = 0.0006;
+  const lignes = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: '#a98454', transparent: true, opacity: 0.5 }));
+  lignes.position.y = 0.0004;
   plateau.add(sansRaycast(lignes));
 }
 
-// Poubelle
-const poub = { x0: (BW / 2 + 1) * U, x1: (BW / 2 + 6) * U, z0: -4 * U, z1: 4 * U };
-{
-  const m = new THREE.Mesh(
-    new THREE.BoxGeometry(poub.x1 - poub.x0, 0.004, poub.z1 - poub.z0),
-    new THREE.MeshStandardMaterial({ color: '#e04848', roughness: 0.7 })
-  );
-  m.position.set((poub.x0 + poub.x1) / 2, 0.002, 0);
+function zone(x0, x1, z0, z1, couleur, texte, largeurTexte = 6) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry((x1 - x0) * U, 0.003, (z1 - z0) * U),
+    new THREE.MeshStandardMaterial({ color: couleur, roughness: 0.8 }));
+  m.position.set((x0 + x1) / 2 * U, 0.0015, (z0 + z1) / 2 * U);
   m.receiveShadow = true;
   plateau.add(sansRaycast(m));
-  const lab = new THREE.Mesh(new THREE.PlaneGeometry(poub.z1 - poub.z0, (poub.z1 - poub.z0) / 4),
-    new THREE.MeshBasicMaterial({ map: texteTexture('Poubelle', { couleur: '#fff', taille: 80 }), transparent: true }));
-  lab.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
-  lab.position.set((poub.x0 + poub.x1) / 2, 0.0045, 0);
-  plateau.add(sansRaycast(lab));
+  if (texte) {
+    const w = largeurTexte * U;
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4),
+      new THREE.MeshBasicMaterial({ map: texteTexture(texte, { couleur: 'rgba(255,255,255,0.85)', taille: 76 }), transparent: true, depthWrite: false }));
+    lab.rotation.set(-Math.PI / 2, 0, 0);
+    lab.position.set(texte === 'Panier' ? (x1 - largeurTexte / 2 - 0.3) * U : (x0 + x1) / 2 * U, 0.0034, (z0 + z1) / 2 * U);
+    plateau.add(sansRaycast(lab));
+  }
+}
+// Poubelle (coin arrière droit) et panier (bande avant)
+const poub = { x0: 10 * U, x1: 18.5 * U, z0: -10.6 * U, z1: -7.6 * U };
+zone(10, 18.5, -10.6, -7.6, '#e04848', 'Poubelle', 7);
+const PANIER = { x0: -18.5, x1: 18.5, z0: 7.6, z1: 10.6 };
+zone(PANIER.x0, PANIER.x1, PANIER.z0, PANIER.z1, '#9fc3dd', 'Panier', 5);
+
+/* ------------------------------------------------------------------
+   Panneau d'affichage (niveau, bon de commande, message)
+   ------------------------------------------------------------------ */
+const ecranCanvas = document.createElement('canvas'); ecranCanvas.width = 1024; ecranCanvas.height = 512;
+const ecranTex = new THREE.CanvasTexture(ecranCanvas); ecranTex.colorSpace = THREE.SRGBColorSpace; ecranTex.anisotropy = 4;
+const ecran = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.3), new THREE.MeshBasicMaterial({ map: ecranTex, transparent: true }));
+ecran.position.set(0, 0.5, zMin - 0.01);
+ecran.rotation.x = -0.12;
+plateau.add(sansRaycast(ecran));
+let messageCourant = '', messageCouleur = '#1d2733';
+
+/* --- Joueurs : un animal + une couleur de casquette (6 × 5 = 30 profils) --- */
+// cap : [ligne de la tête, première colonne, dernière colonne, sens de la visière]
+const AVATARS = [
+  { nom: 'Le chat', niv: 'Le chat', cap: [0, 0, 2, -1] },
+  { nom: 'Le canard', niv: 'Le canard', cap: [0, 5, 6, 1] },
+  { nom: 'La poule', niv: 'La poule', cap: [0, 2, 3, -1] },
+  { nom: 'La girafe', niv: 'La girafe', cap: [0, 10, 11, 1] },
+  { nom: 'Le dromadaire', niv: 'Le dromadaire', cap: [1, 17, 18, 1] },
+  { nom: 'Le serpent', niv: 'Le serpent', cap: [0, 9, 11, 1] },
+];
+const CASQUETTES = [
+  { nom: 'rouge', c: '#e53935', f: '#8e1b19' },
+  { nom: 'bleue', c: '#1e63d6', f: '#0d3a85' },
+  { nom: 'jaune', c: '#f6c700', f: '#8a6d00' },
+  { nom: 'verte', c: '#1faa3a', f: '#0b5c1c' },
+  { nom: 'violette', c: '#8e44ad', f: '#4f2163' },
+];
+let profils = {};                 // clé "animal-casquette" → { reussis, bac }
+const sel = { a: 0, c: 0 };      // choix en cours sur l'écran « Qui joue ? »
+const cleJoueur = (a, c) => a + '-' + c;
+const nomJoueur = (a, c) => `${AVATARS[a].nom} à la casquette ${CASQUETTES[c].nom}`;
+
+function dessinerAvatar(g, ai, ci, x, y, taille, corps = '#3d4a57') {
+  const a = AVATARS[ai], cas = CASQUETTES[ci];
+  const forme = NIVEAUX.find(n => n.nom === a.niv).forme;
+  const [r, c0, c1, sens] = a.cap;
+  const W0 = Math.max(...forme.map(l => l.length));
+  const minR = Math.min(0, r - 1), maxR = forme.length - 1;
+  const minC = Math.min(0, sens < 0 ? c0 - 1 : c0), maxC = Math.max(W0 - 1, sens > 0 ? c1 + 1 : c1);
+  const W = maxC - minC + 1, H = maxR - minR + 1, p = taille / Math.max(W, H);
+  const ox = x + (taille - W * p) / 2 - minC * p, oy = y + (taille - H * p) / 2 - minR * p;
+  g.fillStyle = corps;
+  forme.forEach((l, i) => [...l].forEach((ch, j) => { if (ch === '#') g.fillRect(ox + j * p, oy + i * p, p + 0.6, p + 0.6); }));
+  // casquette : calotte arrondie + visière
+  const cx = ox + c0 * p, cy = oy + (r - 1) * p, cw = (c1 - c0 + 1) * p;
+  g.fillStyle = cas.c; g.strokeStyle = cas.f; g.lineWidth = Math.max(1.5, p * 0.12);
+  arrondi(g, cx, cy + p * 0.05, cw, p * 0.98, p * 0.45); g.fill(); g.stroke();
+  const vx = sens > 0 ? cx + cw - p * 0.1 : cx - p * 1.1;
+  arrondi(g, vx, cy + p * 0.62, p * 1.2, p * 0.38, p * 0.15); g.fill(); g.stroke();
 }
 
-// Panneau d'aide dans la scène
-{
-  const tex = texteTexture([
-    'Pince pour attraper · relâche pour poser',
-    'Escalier = nouvelles réglettes · poubelle = supprimer',
-    'Attrape le bord du plateau pour le déplacer',
-  ], { w: 1024, h: 192, fond: 'rgba(255,255,255,0.9)', taille: 40, gras: false });
-  const p = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.09), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
-  p.position.set(-0.05, 0.42, zMin);
-  p.rotation.x = -0.15;
-  plateau.add(sansRaycast(p));
+/* --- Tableau des réussites (à gauche de l'écran) --- */
+const tabCanvas = document.createElement('canvas'); tabCanvas.width = 512; tabCanvas.height = 880;
+const tabTex = new THREE.CanvasTexture(tabCanvas); tabTex.colorSpace = THREE.SRGBColorSpace; tabTex.anisotropy = 4;
+const tableau = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.28 * 880 / 512), new THREE.MeshBasicMaterial({ map: tabTex, transparent: true }));
+tableau.position.set(-0.47, 0.44, zMin + 0.03);
+tableau.rotation.set(-0.12, 0.42, 0, 'YXZ');
+tableau.userData.isTableau = true;
+plateau.add(tableau);
+let lignesTableau = [];   // zones cliquables : { k, y0, y1 } en pixels
+
+function etoile(g, cx, cy, r, remplissage, trait) {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r;
+    g.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a));
+  }
+  g.closePath();
+  if (remplissage) { g.fillStyle = remplissage; g.fill(); }
+  g.lineWidth = 2.5; g.strokeStyle = trait; g.stroke();
+}
+function dessinerTableau() {
+  const g = tabCanvas.getContext('2d');
+  g.clearRect(0, 0, 512, 880);
+  arrondi(g, 4, 4, 504, 872, 26); g.fillStyle = 'rgba(255,253,245,0.95)'; g.fill();
+  g.lineWidth = 6; g.strokeStyle = '#c99a06'; g.stroke();
+  const cleA = state.choix ? cleJoueur(sel.a, sel.c) : state.joueur;
+  const R = state.choix ? ((profils[cleA] || {}).reussis || {}) : state.reussis;
+  if (cleA) { const [a, c] = cleA.split('-').map(Number); dessinerAvatar(g, a, c, 18, 14, 64); }
+  const nb = Object.keys(R).length;
+  g.textBaseline = 'middle'; g.textAlign = 'left';
+  g.fillStyle = '#8a5a00'; g.font = 'bold 40px system-ui, sans-serif';
+  g.fillText(state.choix ? 'Ses animaux' : 'Mes animaux', cleA ? 92 : 28, 46);
+  g.textAlign = 'right'; g.font = 'bold 30px system-ui, sans-serif';
+  g.fillText(`${nb} / ${NIVEAUX.length}`, 440, 46);
+  etoile(g, 472, 44, 17, '#f5b301', '#8a5a00');
+  g.textAlign = 'left';
+  lignesTableau = [];
+  let y = 98, monde = 0;
+  NIVEAUX.forEach((niv, k) => {
+    if (niv.monde !== monde) {
+      monde = niv.monde;
+      g.fillStyle = '#2b6aa3'; g.font = 'bold 24px system-ui, sans-serif';
+      g.fillText(MONDES[monde].replace(/^Monde \d · /, ''), 28, y + 4);
+      y += 38;
+    }
+    const courant = state.jeu && !state.choix && k === state.niveau;
+    if (courant) { arrondi(g, 18, y - 21, 476, 42, 10); g.fillStyle = '#fde7b0'; g.fill(); }
+    const m = R[k];
+    g.fillStyle = m ? '#1d2733' : '#7b8794';
+    g.font = `${m ? 'bold ' : ''}28px system-ui, sans-serif`;
+    g.fillText(`${k + 1}. ${niv.nom}`, 34, y);
+    if (m === 'or') etoile(g, 466, y, 17, '#f5b301', '#8a5a00');
+    else if (m === 'argent') etoile(g, 466, y, 17, '#c9d1da', '#6b7785');
+    else etoile(g, 466, y, 15, null, '#c3cad2');
+    lignesTableau.push({ k, y0: y - 21, y1: y + 21 });
+    y += 44;
+  });
+  g.fillStyle = '#6b7785'; g.font = '21px system-ui, sans-serif';
+  g.fillText('étoile d\u2019or : sans aide · d\u2019argent : avec aide', 28, 838);
+  tabTex.needsUpdate = true;
+}
+/* --- Classement général (à droite de l'écran) --- */
+const claCanvas = document.createElement('canvas'); claCanvas.width = 512; claCanvas.height = 880;
+const claTex = new THREE.CanvasTexture(claCanvas); claTex.colorSpace = THREE.SRGBColorSpace; claTex.anisotropy = 4;
+const classement = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.28 * 880 / 512), new THREE.MeshBasicMaterial({ map: claTex, transparent: true }));
+classement.position.set(0.47, 0.44, zMin + 0.03);
+classement.rotation.set(-0.12, -0.42, 0, 'YXZ');
+classement.userData.isTableau = true; classement.userData.classement = true;
+plateau.add(classement);
+let lignesClassement = [];
+function dessinerClassement() {
+  const g = claCanvas.getContext('2d');
+  g.clearRect(0, 0, 512, 880);
+  arrondi(g, 4, 4, 504, 872, 26); g.fillStyle = 'rgba(245,250,255,0.95)'; g.fill();
+  g.lineWidth = 6; g.strokeStyle = '#2b6aa3'; g.stroke();
+  dessinerListeJoueurs(g);
+  claTex.needsUpdate = true;
+}
+function nbEtoiles(pr) { const v = Object.values(pr.reussis || {}); return { n: v.length, or: v.filter(x => x === 'or').length }; }
+function dessinerListeJoueurs(g) {
+  g.textBaseline = 'middle'; g.textAlign = 'left';
+  g.fillStyle = '#8a5a00'; g.font = 'bold 40px system-ui, sans-serif';
+  g.fillStyle = '#2b6aa3';
+  g.fillText('Classement', 28, 46);
+  lignesClassement = [];
+  const liste = Object.entries(profils)
+    .map(([k, pr]) => ({ k, ...nbEtoiles(pr) }))
+    .filter(e => e.n > 0 || e.k === state.joueur)
+    .sort((x, y) => y.n - x.n || y.or - x.or).slice(0, 14);
+  if (!liste.length) {
+    g.fillStyle = '#6b7785'; g.font = '26px system-ui, sans-serif';
+    ['Personne n\u2019a encore', 'd\u2019étoile. Réussis un animal', 'pour entrer au classement !'].forEach((t, i) => g.fillText(t, 28, 120 + i * 40));
+    return;
+  }
+  let y = 112, rang = 0, prec = null;
+  const MEDAILLES = ['#f5b301', '#b8c2cc', '#cd7f32'];
+  for (const e of liste) {
+    const [a, c] = e.k.split('-').map(Number);
+    // ex æquo : même rang si même nombre d'étoiles et d'étoiles d'or
+    if (!prec || prec.n !== e.n || prec.or !== e.or) rang = liste.indexOf(e) + 1;
+    prec = e;
+    const surligne = state.choix ? (a === sel.a && c === sel.c) : e.k === state.joueur;
+    if (surligne) { arrondi(g, 14, y - 26, 484, 52, 10); g.fillStyle = '#fde7b0'; g.fill(); }
+    if (rang <= 3 && e.n > 0) {
+      g.beginPath(); g.arc(36, y, 17, 0, 2 * Math.PI); g.fillStyle = MEDAILLES[rang - 1]; g.fill();
+    }
+    g.fillStyle = '#1d2733'; g.font = 'bold 22px system-ui, sans-serif'; g.textAlign = 'center';
+    g.fillText(String(rang), 36, y + 1); g.textAlign = 'left';
+    dessinerAvatar(g, a, c, 60, y - 24, 48);
+    g.fillStyle = '#1d2733'; g.font = 'bold 22px system-ui, sans-serif';
+    g.fillText(AVATARS[a].nom.replace(/^(Le |La )/, ''), 118, y - 11);
+    g.font = '20px system-ui, sans-serif'; g.fillStyle = CASQUETTES[c].f;
+    g.fillText(`casquette ${CASQUETTES[c].nom}`, 118, y + 13);
+    g.textAlign = 'right'; g.font = 'bold 28px system-ui, sans-serif';
+    g.fillText(String(e.n), 448, y); g.textAlign = 'left';
+    etoile(g, 474, y, 16, e.n ? '#f5b301' : null, e.n ? '#8a5a00' : '#c3cad2');
+    lignesClassement.push({ a, c, y0: y - 26, y1: y + 26 });
+    y += 54;
+  }
+}
+function clicTableau(uv, estClassement = false) {
+  const py = (1 - uv.y) * 880;
+  if (estClassement) {
+    // dans « Qui joue ? », toucher une ligne du classement sélectionne ce joueur
+    const l = lignesClassement.find(l => py >= l.y0 && py <= l.y1);
+    if (l && state.choix) { sel.a = l.a; sel.c = l.c; majChoix(); }
+    return;
+  }
+  if (state.choix) return;
+  const l = lignesTableau.find(l => py >= l.y0 && py <= l.y1);
+  if (!l) return;
+  if (!state.jeu) changerMode();
+  allerNiveau(l.k);
+  majBoutons();
+}
+
+function arrondi(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function dessinerEcran() {
+  dessinerTableau(); dessinerClassement();
+  const g = ecranCanvas.getContext('2d');
+  g.clearRect(0, 0, 1024, 512);
+  arrondi(g, 4, 4, 1016, 504, 28); g.fillStyle = 'rgba(255,255,255,0.94)'; g.fill();
+  g.lineWidth = 6; g.strokeStyle = '#b3122a'; g.stroke();
+  g.textBaseline = 'middle'; g.textAlign = 'left';
+  if (state.choix) {
+    g.fillStyle = '#b3122a'; g.font = 'bold 58px system-ui, sans-serif'; g.fillText('Qui joue ?', 40, 70);
+    dessinerAvatar(g, sel.a, sel.c, 640, 40, 340);
+    g.fillStyle = '#1d2733'; g.font = 'bold 40px system-ui, sans-serif';
+    g.fillText(AVATARS[sel.a].nom, 40, 160);
+    g.font = '36px system-ui, sans-serif'; g.fillText(`à la casquette ${CASQUETTES[sel.c].nom}`, 40, 210);
+    const pr = profils[cleJoueur(sel.a, sel.c)];
+    const e = pr ? nbEtoiles(pr) : null;
+    g.fillStyle = '#8a5a00'; g.font = 'bold 34px system-ui, sans-serif';
+    g.fillText(e ? `${e.n} étoile${e.n > 1 ? 's' : ''} dont ${e.or} d\u2019or` : 'Nouveau joueur', 40, 280);
+    g.fillStyle = '#4b5563'; g.font = '28px system-ui, sans-serif';
+    g.fillText('1. Choisis ton animal   2. ta casquette', 40, 400);
+    g.fillText('3. Appuie sur « C\u2019est parti ! »', 40, 445);
+    ecranTex.needsUpdate = true; return;
+  }
+  if (!state.jeu) {
+    g.fillStyle = '#b3122a'; g.font = 'bold 54px system-ui, sans-serif'; g.fillText('Bac à sable', 40, 70);
+    g.fillStyle = '#1d2733'; g.font = '36px system-ui, sans-serif';
+    ['Construis librement avec les réglettes.', 'Ta construction est gardée en mémoire.', 'Bouton « Mode » pour revenir au jeu des ombres.']
+      .forEach((s, k) => g.fillText(s, 40, 170 + k * 60));
+    ecranTex.needsUpdate = true; return;
+  }
+  const niv = NIVEAUX[state.niveau];
+  g.fillStyle = '#2b6aa3'; g.font = '30px system-ui, sans-serif';
+  g.fillText(MONDES[niv.monde], 40, 44);
+  g.textAlign = 'right';
+  g.fillText(`Niveau ${state.niveau + 1} / ${NIVEAUX.length}`, 984, 44);
+  g.textAlign = 'left';
+  g.fillStyle = '#b3122a'; g.font = 'bold 58px system-ui, sans-serif';
+  g.fillText(niv.nom, 40, 104);
+  const med = state.reussis[state.niveau];
+  if (med) etoile(g, 60 + g.measureText(niv.nom).width + 20, 102, 24, med === 'or' ? '#f5b301' : '#c9d1da', med === 'or' ? '#8a5a00' : '#6b7785');
+
+  if (state.commande || state.commandeVue) {
+    g.fillStyle = '#1d2733'; g.font = 'bold 32px system-ui, sans-serif';
+    g.fillText(state.commande ? 'Bon de commande :' : 'Commande (aide) :', 40, 162);
+    const cmd = commandeDe(niv);
+    const k = 19;   // pixels par unité
+    let x = 40, y = 214;
+    g.font = 'bold 32px system-ui, sans-serif';
+    for (const [n, q] of cmd) {
+      const w = 74 + n * k + 26;
+      if (x + w > 990) { x = 40; y += 56; }
+      g.fillStyle = '#1d2733'; g.fillText(`${q} ×`, x, y);
+      g.fillStyle = REGLETTES[n].c; g.fillRect(x + 70, y - 15, n * k, 30);
+      g.lineWidth = 2; g.strokeStyle = '#333'; g.strokeRect(x + 70, y - 15, n * k, 30);
+      x += w;
+    }
+  } else {
+    g.fillStyle = '#1d2733'; g.font = '34px system-ui, sans-serif';
+    g.fillText('Recouvre l’ombre avec les réglettes de ton choix,', 40, 170);
+    g.fillText('sans dépasser.', 40, 214);
+  }
+  g.fillStyle = messageCouleur; g.font = 'bold 40px system-ui, sans-serif';
+  g.fillText(messageCourant, 40, 450);
+  ecranTex.needsUpdate = true;
 }
 
 /* ------------------------------------------------------------------
@@ -252,21 +628,21 @@ function creerReglette(n) {
   return r;
 }
 
-// Escalier distributeur (au fond)
+// Escalier distributeur
 const distributeurs = [];
 for (let n = 1; n <= 10; n++) {
   const r = creerReglette(n);
   r.userData.distributeur = true;
-  r.rotation.z = Math.PI / 2;                       // debout
-  r.position.set((-8 + (n - 1) * 1.7) * U, n * U / 2, (-BD / 2 - 1.6) * U);
+  r.rotation.z = Math.PI / 2;
+  r.position.set((-8 + (n - 1) * 1.7) * U, n * U / 2, -9 * U);
   plateau.add(r);
   distributeurs.push(r);
 }
 
-const reglettes = [];   // réglettes posées par l'utilisateur
+const reglettes = [];
 
 /* --- Géométrie dans le repère du plateau --- */
-const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
+const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _m = new THREE.Matrix4();
 function tailleDans(r, out = new THREE.Vector3()) {
   const ax = _v2.set(1, 0, 0).applyQuaternion(r.quaternion);
   const L = r.userData.n * U;
@@ -274,10 +650,7 @@ function tailleDans(r, out = new THREE.Vector3()) {
                  Math.abs(ax.y) * L + (1 - Math.abs(ax.y)) * U,
                  Math.abs(ax.z) * L + (1 - Math.abs(ax.z)) * U);
 }
-function boiteDe(r) {
-  const s = tailleDans(r);
-  return new THREE.Box3().setFromCenterAndSize(r.position, s);
-}
+function boiteDe(r) { return new THREE.Box3().setFromCenterAndSize(r.position, tailleDans(r)); }
 function aimanterOrientation(q) {
   _m.makeRotationFromQuaternion(q);
   const ex = new THREE.Vector3(), ey = new THREE.Vector3(), ez = new THREE.Vector3();
@@ -289,8 +662,7 @@ function aimanterOrientation(q) {
     return { a, i: bi };
   };
   const X = plusProche(ex, -1), Y = plusProche(ey, X.i);
-  const Z = new THREE.Vector3().crossVectors(X.a, Y.a);
-  _m.makeBasis(X.a, Y.a, Z);
+  _m.makeBasis(X.a, Y.a, new THREE.Vector3().crossVectors(X.a, Y.a));
   q.setFromRotationMatrix(_m);
 }
 
@@ -302,10 +674,7 @@ function poser(r) {
   min.x = Math.round(min.x / U) * U;
   min.z = Math.round(min.z / U) * U;
   const cx = min.x + s.x / 2, cz = min.z + s.z / 2;
-
-  // Poubelle ?
   if (cx > poub.x0 && cx < poub.x1 && cz > poub.z0 && cz < poub.z1) { supprimer(r); return; }
-
   if (state.gravite) {
     let appui = 0;
     const e = 1e-4;
@@ -320,7 +689,7 @@ function poser(r) {
     min.y = Math.max(0, Math.round(min.y / U) * U);
   }
   r.position.set(cx, min.y + s.y / 2, cz);
-  sauver();
+  changement();
 }
 
 function supprimer(r) {
@@ -328,101 +697,435 @@ function supprimer(r) {
   if (k >= 0) reglettes.splice(k, 1);
   r.removeFromParent();
   r.material.dispose();
-  sauver();
+  changement();
+}
+function viderPlateau() {
+  for (const r of [...reglettes]) { if (!estTenue(r)) { r.removeFromParent(); r.material.dispose(); } }
+  reglettes.length = 0;
+  for (const p of prises) if (p && p.obj !== plateau) reglettes.push(p.obj);
 }
 
 /* ------------------------------------------------------------------
-   Boutons 3D
+   Jeu des ombres
+   ------------------------------------------------------------------ */
+function commandeDe(niv) {
+  const c = new Map();
+  for (const [n] of niv.sol) c.set(n, (c.get(n) || 0) + 1);
+  return [...c.entries()].sort((a, b) => a[0] - b[0]);
+}
+function origineNiveau(niv) {
+  const H = niv.forme.length, W = Math.max(...niv.forme.map(r => r.length));
+  return { ox: Math.floor((BW - W) / 2), oz: Math.floor((BD - H) / 2) };
+}
+const cle = (gx, gz) => gx + ',' + gz;
+
+const groupeOmbre = new THREE.Group(); plateau.add(groupeOmbre);
+const groupeIndices = new THREE.Group(); plateau.add(groupeIndices);
+let ombre = new Set();
+
+function construireOmbre() {
+  groupeOmbre.children.slice().forEach(o => { o.geometry.dispose(); o.removeFromParent(); });
+  ombre = new Set();
+  if (!state.jeu || state.choix) return;
+  const niv = NIVEAUX[state.niveau];
+  const { ox, oz } = origineNiveau(niv);
+  const pos = [], bords = [];
+  niv.forme.forEach((ligne, i) => [...ligne].forEach((ch, j) => {
+    if (ch !== '#') return;
+    const gx = ox + j, gz = oz + i;
+    ombre.add(cle(gx, gz));
+    const x0 = (gx - BW / 2) * U, z0 = (gz - BD / 2) * U, x1 = x0 + U, z1 = z0 + U;
+    pos.push(x0, 0, z0, x0, 0, z1, x1, 0, z1, x0, 0, z0, x1, 0, z1, x1, 0, z0);
+  }));
+  // contour : arêtes de cases non partagées
+  for (const k of ombre) {
+    const [gx, gz] = k.split(',').map(Number);
+    const x0 = (gx - BW / 2) * U, z0 = (gz - BD / 2) * U, x1 = x0 + U, z1 = z0 + U;
+    if (!ombre.has(cle(gx, gz - 1))) bords.push(x0, 0, z0, x1, 0, z0);
+    if (!ombre.has(cle(gx, gz + 1))) bords.push(x0, 0, z1, x1, 0, z1);
+    if (!ombre.has(cle(gx - 1, gz))) bords.push(x0, 0, z0, x0, 0, z1);
+    if (!ombre.has(cle(gx + 1, gz))) bords.push(x1, 0, z0, x1, 0, z1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#8f8f8f', roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1 }));
+  m.position.y = 0.0007; m.receiveShadow = true;
+  groupeOmbre.add(sansRaycast(m));
+  const gb = new THREE.BufferGeometry();
+  gb.setAttribute('position', new THREE.Float32BufferAttribute(bords, 3));
+  const l = new THREE.LineSegments(gb, new THREE.LineBasicMaterial({ color: '#333' }));
+  l.position.y = 0.0009;
+  groupeOmbre.add(sansRaycast(l));
+}
+
+function viderIndices() { groupeIndices.children.slice().forEach(o => { o.material.dispose(); o.children[0].material.dispose(); o.removeFromParent(); }); }
+function montrerIndices() {
+  viderIndices();
+  if (!state.jeu) return;
+  const niv = NIVEAUX[state.niveau];
+  const { ox, oz } = origineNiveau(niv);
+  // les grandes réglettes d'abord : ce sont les indices les plus utiles
+  const ordre = niv.sol.map((s, k) => [s, k]).sort((a, b) => b[0][0] - a[0][0] || a[1] - b[1]).map(a => a[0]);
+  ordre.slice(0, state.indices).forEach(([n, i, j, o]) => {
+    const r = new THREE.Mesh(geoReglette(n), new THREE.MeshBasicMaterial({ color: REGLETTES[n].c, transparent: true, opacity: 0.5, depthWrite: false }));
+    const contour = new THREE.LineSegments(edgeCache[n], new THREE.LineBasicMaterial({ color: '#ffffff' }));
+    r.add(sansRaycast(contour));
+    if (o === 'v') r.rotation.y = -Math.PI / 2;     // axe x local → axe z du plateau
+    const w = o === 'h' ? n : 1, d = o === 'h' ? 1 : n;
+    r.position.set((ox + j - BW / 2 + w / 2) * U, U / 2, (oz + i - BD / 2 + d / 2) * U);
+    groupeIndices.add(sansRaycast(r));
+  });
+}
+
+function commandePrete() {
+  const niv = NIVEAUX[state.niveau];
+  // range les réglettes du panier : les plus longues d'abord, rangées de gauche à droite
+  const liste = niv.sol.map(s => s[0]).sort((a, b) => b - a);
+  const largeur = PANIER.x1 - PANIER.x0 - 0.6, rangs = [];
+  for (const n of liste) {
+    let r = rangs.find(r => r.x + n <= largeur);
+    if (!r) { r = { x: 0, items: [] }; rangs.push(r); }
+    r.items.push([n, r.x]); r.x += n + 0.4;
+  }
+  rangs.forEach((rg, k) => {
+    const z = PANIER.z0 + 0.5 + (k % 3);
+    const dy = Math.floor(k / 3);   // au-delà de 3 rangées, on empile
+    for (const [n, x] of rg.items) {
+      const r = creerReglette(n);
+      r.position.set((PANIER.x0 + 0.3 + x + n / 2) * U, (dy + 0.5) * U, z * U);
+      plateau.add(r); reglettes.push(r);
+    }
+  });
+  state.commandeVue = true; state.aide = true;
+  changement();
+}
+
+let dejaReussi = false;
+function verifier() {
+  if (!state.jeu || state.choix) { messageCourant = ''; dessinerEcran(); return; }
+  const niv = NIVEAUX[state.niveau];
+  const couvert = new Map();
+  let dehors = 0, empile = false, chevauche = false;
+  const utilisees = new Map();
+  for (const r of reglettes) {
+    if (r.parent !== plateau) continue;               // réglette en main
+    const b = boiteDe(r);
+    const c = b.getCenter(_v);
+    if (Math.abs(c.x) > BW / 2 * U || Math.abs(c.z) > BD / 2 * U) continue;   // hors du quadrillage (panier…)
+    if (b.min.y > 0.004 || b.max.y - b.min.y > U * 1.2) { empile = true; continue; }
+    utilisees.set(r.userData.n, (utilisees.get(r.userData.n) || 0) + 1);
+    const gx0 = Math.round(b.min.x / U + BW / 2), gz0 = Math.round(b.min.z / U + BD / 2);
+    const gx1 = Math.round(b.max.x / U + BW / 2), gz1 = Math.round(b.max.z / U + BD / 2);
+    for (let gx = gx0; gx < gx1; gx++) for (let gz = gz0; gz < gz1; gz++) {
+      const k = cle(gx, gz);
+      if (!ombre.has(k)) dehors++;
+      if (couvert.has(k)) chevauche = true;
+      couvert.set(k, true);
+    }
+  }
+  let reste = 0;
+  for (const k of ombre) if (!couvert.has(k)) reste++;
+  let ok = reste === 0 && dehors === 0 && !empile && !chevauche;
+  let cmdOk = true;
+  if (state.commande) {
+    const cmd = commandeDe(niv);
+    cmdOk = cmd.length === utilisees.size && cmd.every(([n, q]) => utilisees.get(n) === q);
+  }
+  messageCouleur = '#1d2733';
+  if (ok && cmdOk) {
+    if (!dejaReussi) {
+      dejaReussi = true;
+      if (state.reussis[state.niveau] !== 'or') state.reussis[state.niveau] = state.aide ? 'argent' : 'or';
+      fete(); carillon(); sauver();
+    }
+    messageCouleur = '#0f8a3b';
+    messageCourant = state.aide
+      ? (state.reussis[state.niveau] === 'or' ? 'Bravo ! (ton étoile d\u2019or est déjà gagnée)' : 'Bravo ! Étoile d\u2019argent. Sans aide : l\u2019or !')
+      : 'Bravo ! Étoile d\u2019or gagnée !';
+  } else {
+    dejaReussi = false;
+    if (empile) { messageCourant = 'Pose les réglettes à plat, sans les empiler.'; messageCouleur = '#b3122a'; }
+    else if (dehors > 0) { messageCourant = 'Attention : une réglette dépasse de l’ombre.'; messageCouleur = '#b3122a'; }
+    else if (ok && !cmdOk) { messageCourant = 'Ombre recouverte… mais ce n’est pas la commande !'; messageCouleur = '#c26a00'; }
+    else if (utilisees.size === 0) messageCourant = `Il y a ${ombre.size} cases grises à recouvrir.`;
+    else messageCourant = reste > 1 ? `Encore ${reste} cases grises à recouvrir.` : 'Encore 1 case grise à recouvrir.';
+  }
+  dessinerEcran();
+}
+
+function changement() { verifier(); sauver(); }
+
+function allerNiveau(k) {
+  state.niveau = (k + NIVEAUX.length) % NIVEAUX.length;
+  state.indices = 0; state.commandeVue = false; state.aide = false; dejaReussi = false;
+  viderPlateau(); viderIndices(); construireOmbre(); changement();
+}
+
+/* --- Confettis --- */
+const confettis = [];
+const geoConf = new THREE.BoxGeometry(0.008, 0.002, 0.012);
+function fete() {
+  for (let k = 0; k < 90; k++) {
+    const n = 1 + (k % 10);
+    const m = new THREE.Mesh(geoConf, new THREE.MeshBasicMaterial({ color: REGLETTES[n].c }));
+    m.position.set((Math.random() - 0.5) * BW * U * 0.8, 0.25 + Math.random() * 0.15, (Math.random() - 0.5) * BD * U * 0.8);
+    m.userData.v = new THREE.Vector3((Math.random() - 0.5) * 0.3, Math.random() * 0.6, (Math.random() - 0.5) * 0.3);
+    m.userData.w = new THREE.Vector3(Math.random() * 8, Math.random() * 8, Math.random() * 8);
+    m.userData.vie = 2.6;
+    plateau.add(sansRaycast(m)); confettis.push(m);
+  }
+}
+function majConfettis(dt) {
+  for (let k = confettis.length - 1; k >= 0; k--) {
+    const m = confettis[k], d = m.userData;
+    d.v.y -= 0.9 * dt; d.v.multiplyScalar(0.985);
+    m.position.addScaledVector(d.v, dt);
+    m.rotation.x += d.w.x * dt; m.rotation.y += d.w.y * dt; m.rotation.z += d.w.z * dt;
+    d.vie -= dt;
+    if (d.vie <= 0 || m.position.y < 0.002) { m.removeFromParent(); m.material.dispose(); confettis.splice(k, 1); }
+  }
+}
+
+/* ------------------------------------------------------------------
+   Boutons 3D : colonne de gauche = jeu, colonne de droite = réglages
    ------------------------------------------------------------------ */
 const boutons = [];
-function creerBouton(x, action, texte, couleur) {
-  const b = new THREE.Mesh(new RoundedBoxGeometry(5 * U, 0.6 * U, 2 * U, 2, 0.004),
+function creerBouton(x, z, action, couleur, w = 5, d = 2) {
+  const b = new THREE.Mesh(new RoundedBoxGeometry(w * U, 0.6 * U, d * U, 2, 0.004),
     new THREE.MeshStandardMaterial({ color: couleur, roughness: 0.5 }));
-  b.position.set(x * U, 0.3 * U, (BD / 2 + 2) * U);
+  b.position.set(x * U, 0.3 * U, z * U);
   b.castShadow = true;
-  b.userData = { isButton: true, action, dernier: 0, couleur };
-  const lab = new THREE.Mesh(new THREE.PlaneGeometry(5 * U * 0.95, 2 * U * 0.95), new THREE.MeshBasicMaterial({ transparent: true }));
+  b.userData = { isButton: true, action, dernier: 0, w, d };
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(w * U * 0.95, d * U * 0.95), new THREE.MeshBasicMaterial({ transparent: true }));
   lab.rotation.x = -Math.PI / 2; lab.position.y = 0.3 * U + 0.0006;
   b.add(sansRaycast(lab));
   b.userData.lab = lab;
   plateau.add(b);
   boutons.push(b);
-  setTexteBouton(b, texte);
   return b;
 }
 function setTexteBouton(b, texte) {
+  if (b.userData.texte === texte) return;
+  b.userData.texte = texte;
   const m = b.userData.lab.material;
   if (m.map) m.map.dispose();
-  m.map = texteTexture(texte, { w: 320, h: 128, couleur: '#fff', taille: 44 });
+  const dw = b.userData.w / 5, dd = b.userData.d / 2;
+  m.map = texteTexture(texte, { w: Math.round(320 * dw), h: Math.round(128 * dd), couleur: '#fff', taille: Math.round(42 * Math.min(dd, 1.25)) });
   m.needsUpdate = true;
 }
-const bEffacer = creerBouton(-9, 'effacer', 'Tout effacer', '#a12b2b');
-const bGravite = creerBouton(-3, 'gravite', '', '#3a5a8c');
-const bNombres = creerBouton(3, 'nombres', '', '#3a5a8c');
-creerBouton(9, 'recentrer', 'Recentrer', '#2f7a4a');
-function majBoutons() {
-  setTexteBouton(bGravite, state.gravite ? 'Gravité : oui' : 'Gravité : non');
-  setTexteBouton(bNombres, state.nombres ? 'Nombres : oui' : 'Nombres : non');
+// étiquette dessinée à la main (avatars, couleurs de casquette)
+function setImageBouton(b, dessin) {
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(64 * b.userData.w); cv.height = Math.round(64 * b.userData.d);
+  dessin(cv.getContext('2d'), cv.width, cv.height);
+  const m = b.userData.lab.material;
+  if (m.map) m.map.dispose();
+  m.map = new THREE.CanvasTexture(cv); m.map.colorSpace = THREE.SRGBColorSpace; m.map.anisotropy = 4;
+  m.needsUpdate = true; b.userData.texte = null;
 }
-let confirmEffacer = 0;
+const BX_G = -16, BX_D = 16, BZ = [-6, -3, 0, 3, 6];
+const B = {
+  prec:   creerBouton(BX_G, BZ[0], 'prec', '#3a5a8c'),
+  suiv:   creerBouton(BX_G, BZ[1], 'suiv', '#3a5a8c'),
+  prete:  creerBouton(BX_G, BZ[2], 'prete', '#c26a00'),
+  indice: creerBouton(BX_G, BZ[3], 'indice', '#7a4fb0'),
+  recom:  creerBouton(BX_G, BZ[4], 'recom', '#a12b2b'),
+  mode:   creerBouton(BX_D, BZ[0], 'mode', '#2f7a4a'),
+  cmd:    creerBouton(BX_D, BZ[1], 'cmd', '#2f7a4a'),
+  grav:   creerBouton(BX_D, BZ[2], 'grav', '#4b5563'),
+  nomb:   creerBouton(BX_D, BZ[3], 'nomb', '#4b5563'),
+  centre: creerBouton(BX_D, BZ[4], 'centre', '#4b5563'),
+  joueur: creerBouton(BX_G, -9, 'joueur', '#c99a06'),   // sous le tableau « Mes animaux »
+};
+// Écran « Qui joue ? » : tuiles posées sur le quadrillage
+const TUILES_ANIMAUX = AVATARS.map((_, k) => creerBouton(-10 + 4 * k, -3.2, 'avatar:' + k, '#efe3c6', 3.6, 3.6));
+const TUILES_CASQ = CASQUETTES.map((c, k) => creerBouton(-8 + 4 * k, 1.4, 'casq:' + k, c.c, 3.4, 2.2));
+const B_GO = creerBouton(5, 5, 'go', '#0f8a3b', 9, 2.6);
+const B_RAZ = creerBouton(-6.5, 5, 'raz', '#a12b2b', 6, 2);
+const TUILES_CHOIX = [...TUILES_ANIMAUX, ...TUILES_CASQ, B_GO, B_RAZ];
+let confirmRaz = 0;
+function majChoix() {
+  TUILES_ANIMAUX.forEach((b, k) => setImageBouton(b, (g, w, h) => {
+    g.fillStyle = '#fffaf0'; g.fillRect(0, 0, w, h);
+    dessinerAvatar(g, k, sel.c, w * 0.08, h * 0.08, w * 0.84);
+    if (k === sel.a) { g.lineWidth = 16; g.strokeStyle = '#f5b301'; g.strokeRect(8, 8, w - 16, h - 16); }
+  }));
+  TUILES_CASQ.forEach((b, k) => setImageBouton(b, (g, w, h) => {
+    g.fillStyle = CASQUETTES[k].c; g.fillRect(0, 0, w, h);
+    g.fillStyle = k === 2 ? '#3a2e00' : '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `bold ${Math.round(h * 0.3)}px system-ui, sans-serif`;
+    g.fillText((k === sel.c ? '✓ ' : '') + CASQUETTES[k].nom, w / 2, h / 2);
+    if (k === sel.c) { g.lineWidth = 12; g.strokeStyle = '#fff'; g.strokeRect(6, 6, w - 12, h - 12); }
+  }));
+  setTexteBouton(B_GO, 'C\u2019est parti !');
+  setTexteBouton(B_RAZ, confirmRaz ? 'Confirmer ?' : 'Remettre à zéro');
+  dessinerEcran();
+}
+function ouvrirChoix() {
+  if (state.choix) return;
+  sauver();
+  viderPlateau(); viderIndices();
+  state.choix = true;
+  if (state.joueur) [sel.a, sel.c] = state.joueur.split('-').map(Number);
+  construireOmbre(); majChoix(); majBoutons();
+}
+function fermerChoix() {
+  state.choix = false;
+  if (!state.jeu) restaurer(bacASable);
+  construireOmbre(); changement(); majBoutons();
+}
+function choisirJoueur() {
+  const k = cleJoueur(sel.a, sel.c);
+  if (!profils[k]) profils[k] = { reussis: {}, bac: [] };
+  state.joueur = k;
+  state.reussis = profils[k].reussis;
+  bacASable = profils[k].bac || [];
+  state.choix = false; state.jeu = true;
+  const prochain = NIVEAUX.findIndex((_, i) => !state.reussis[i]);
+  allerNiveau(prochain < 0 ? 0 : prochain);
+  messageCourant = `Bonjour ${AVATARS[sel.a].nom.replace(/^(Le |La )/, '').toLowerCase()} à la casquette ${CASQUETTES[sel.c].nom} !`;
+  messageCouleur = '#2b6aa3';
+  dessinerEcran(); majBoutons(); carillon();
+}
+function majBoutons() {
+  setTexteBouton(B.prec, '◀ Niveau');
+  setTexteBouton(B.suiv, 'Niveau ▶');
+  setTexteBouton(B.prete, 'Commande prête');
+  setTexteBouton(B.indice, 'Indice');
+  setTexteBouton(B.recom, confirmRecom ? 'Confirmer ?' : 'Recommencer');
+  setTexteBouton(B.mode, state.jeu ? 'Mode : ombres' : 'Mode : bac à sable');
+  setTexteBouton(B.cmd, state.commande ? 'Commande : oui' : 'Commande : non');
+  setTexteBouton(B.grav, state.gravite ? 'Gravité : oui' : 'Gravité : non');
+  setTexteBouton(B.nomb, state.nombres ? 'Nombres : oui' : 'Nombres : non');
+  setTexteBouton(B.centre, 'Recentrer');
+  setTexteBouton(B.joueur, state.choix ? 'Annuler' : 'Changer de joueur');
+  for (const k of ['prec', 'suiv', 'prete', 'indice', 'cmd']) B[k].visible = state.jeu && !state.choix;
+  B.recom.visible = B.mode.visible = !state.choix;
+  B.joueur.visible = !state.choix || !!state.joueur;
+  TUILES_CHOIX.forEach(b => (b.visible = state.choix));
+}
+let confirmRecom = 0;
 function appuyer(b) {
+  if (!b.visible) return;
   const t = performance.now();
   if (t - b.userData.dernier < 700) return;
   b.userData.dernier = t;
+  initAudio();
   b.scale.y = 0.5; setTimeout(() => (b.scale.y = 1), 150);
   switch (b.userData.action) {
-    case 'effacer':
-      if (t - confirmEffacer < 2500) {
-        [...reglettes].forEach(r => { if (!estTenue(r)) supprimer(r); });
-        confirmEffacer = 0; setTexteBouton(bEffacer, 'Tout effacer');
+    case 'prec': allerNiveau(state.niveau - 1); break;
+    case 'suiv': allerNiveau(state.niveau + 1); break;
+    case 'prete': commandePrete(); break;
+    case 'indice':
+      state.indices = Math.min(state.indices + 1, NIVEAUX[state.niveau].sol.length);
+      state.aide = true; montrerIndices(); break;
+    case 'recom':
+      if (state.jeu || t - confirmRecom < 2500) {
+        confirmRecom = 0; viderPlateau();
+        if (state.jeu) { state.indices = 0; state.commandeVue = false; state.aide = false; viderIndices(); }
+        changement();
       } else {
-        confirmEffacer = t; setTexteBouton(bEffacer, 'Confirmer ?');
-        setTimeout(() => { if (confirmEffacer === t) { confirmEffacer = 0; setTexteBouton(bEffacer, 'Tout effacer'); } }, 2500);
+        confirmRecom = t;
+        setTimeout(() => { if (confirmRecom === t) { confirmRecom = 0; majBoutons(); } }, 2500);
       }
       break;
-    case 'gravite': state.gravite = !state.gravite; majBoutons(); sauver(); break;
-    case 'nombres':
+    case 'joueur': state.choix ? fermerChoix() : ouvrirChoix(); break;
+    case 'go': choisirJoueur(); break;
+    case 'raz':
+      if (t - confirmRaz < 2500) {
+        // efface les étoiles et le bac à sable du joueur sélectionné
+        confirmRaz = 0;
+        const k = cleJoueur(sel.a, sel.c);
+        if (profils[k]) {
+          profils[k] = { reussis: {}, bac: [] };
+          if (state.joueur === k) { state.reussis = profils[k].reussis; bacASable = []; }
+          sauver();
+        }
+        majChoix();
+      } else {
+        confirmRaz = t; majChoix();
+        setTimeout(() => { if (confirmRaz === t) { confirmRaz = 0; majChoix(); } }, 2500);
+      }
+      break;
+    case 'mode': changerMode(); break;
+    case 'cmd': state.commande = !state.commande; changement(); break;
+    case 'grav': state.gravite = !state.gravite; sauver(); break;
+    case 'nomb':
       state.nombres = !state.nombres;
       [...reglettes, ...distributeurs].forEach(r => (r.userData.labels.visible = state.nombres));
-      majBoutons(); sauver(); break;
-    case 'recentrer': recentrer(); break;
+      sauver(); break;
+    case 'centre': recentrer(); break;
+    default: {
+      const [type, v] = b.userData.action.split(':');
+      if (type === 'avatar') sel.a = +v;
+      if (type === 'casq') sel.c = +v;
+      confirmRaz = 0; majChoix();
+    }
   }
+  majBoutons();
 }
 
 /* ------------------------------------------------------------------
-   Sauvegarde locale
+   Sauvegarde locale (le bac à sable garde sa construction)
    ------------------------------------------------------------------ */
+let bacASable = [];
+const serialiser = () => reglettes.filter(r => r.parent === plateau).map(r => ({ n: r.userData.n, p: r.position.toArray(), q: r.quaternion.toArray() }));
+function restaurer(liste) {
+  for (const it of liste || []) {
+    const r = creerReglette(it.n);
+    r.position.fromArray(it.p); r.quaternion.fromArray(it.q);
+    plateau.add(r); reglettes.push(r);
+  }
+}
 function sauver() {
+  if (!state.jeu && !state.choix) bacASable = serialiser();
+  if (state.joueur) profils[state.joueur] = { reussis: state.reussis, bac: bacASable };
   try {
     localStorage.setItem(STORE, JSON.stringify({
-      gravite: state.gravite, nombres: state.nombres,
-      reglettes: reglettes.filter(r => r.parent === plateau).map(r => ({ n: r.userData.n, p: r.position.toArray(), q: r.quaternion.toArray() })),
+      gravite: state.gravite, nombres: state.nombres, jeu: state.jeu, niveau: state.niveau,
+      commande: state.commande, joueur: state.joueur, profils,
     }));
-  } catch (e) { /* stockage indisponible */ }
+  } catch (e) {}
 }
 function charger() {
   try {
     const d = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (!d) return;
-    state.gravite = d.gravite ?? true; state.nombres = d.nombres ?? false;
-    for (const it of d.reglettes || []) {
-      const r = creerReglette(it.n);
-      r.position.fromArray(it.p); r.quaternion.fromArray(it.q);
-      plateau.add(r); reglettes.push(r);
+    Object.assign(state, {
+      gravite: d.gravite ?? true, nombres: d.nombres ?? false, jeu: d.jeu ?? true,
+      niveau: Math.min(d.niveau ?? 0, NIVEAUX.length - 1), commande: d.commande ?? true,
+    });
+    profils = d.profils || {};
+    state.joueur = d.joueur || null;
+    if (!d.profils && d.reussis) {
+      // ancienne version sans profils : on confie les étoiles au chat à la casquette rouge
+      const r = Array.isArray(d.reussis) ? Object.fromEntries(d.reussis.map(k => [k, 'or'])) : d.reussis;
+      if (Object.keys(r).length || (d.bac || []).length) { profils['0-0'] = { reussis: r, bac: d.bac || [] }; state.joueur = '0-0'; }
     }
+    if (state.joueur && profils[state.joueur]) {
+      state.reussis = profils[state.joueur].reussis || {};
+      bacASable = profils[state.joueur].bac || [];
+    } else state.joueur = null;
+    if (!state.jeu) restaurer(bacASable);
     distributeurs.forEach(r => (r.userData.labels.visible = state.nombres));
-  } catch (e) { /* ignore */ }
+  } catch (e) {}
 }
-charger();
-majBoutons();
+function changerMode() {
+  if (!state.jeu) bacASable = serialiser();
+  state.jeu = !state.jeu;
+  viderPlateau(); viderIndices();
+  state.indices = 0; state.commandeVue = false; state.aide = false; dejaReussi = false;
+  if (!state.jeu) restaurer(bacASable);
+  construireOmbre(); changement();
+}
 
 /* ------------------------------------------------------------------
    Saisie (commune casque / ordinateur)
    ------------------------------------------------------------------ */
-const prises = [null, null];   // une prise par main / manette
+const prises = [null, null];
 function estTenue(o) { return prises.some(p => p && p.obj === o); }
 
-// Cherche la réglette la plus proche d'un point (repère monde)
 function cibleProche(pMonde) {
   let best = null, bestD = Infinity, bestC = Infinity;
   const loc = new THREE.Vector3(), cl = new THREE.Vector3(), c = new THREE.Vector3();
@@ -454,6 +1157,7 @@ function prendre(i, cible, tenant) {
   tenant.updateMatrixWorld(true);
   tenant.attach(cible);
   prises[i] = { obj: cible, tenant };
+  if (cible !== plateau) verifier();
 }
 function lacher(i) {
   const p = prises[i];
@@ -488,12 +1192,12 @@ function premierImpact(cibles) {
   const hits = raycaster.intersectObjects(cibles, true);
   for (const h of hits) {
     let o = h.object;
-    while (o && !o.userData.isRod && !o.userData.isButton) o = o.parent;
-    if (o && !estTenue(o)) return { obj: o, distance: h.distance };
+    while (o && !o.userData.isRod && !o.userData.isButton && !o.userData.isTableau) o = o.parent;
+    if (o && !estTenue(o) && o.visible) return { obj: o, distance: h.distance, uv: h.uv };
   }
   return null;
 }
-const ciblesRayon = () => [...reglettes.filter(r => r.parent === plateau), ...distributeurs, ...boutons];
+const ciblesRayon = () => [...reglettes.filter(r => r.parent === plateau), ...distributeurs, ...boutons.filter(b => b.visible), tableau, classement];
 
 function pointPince(i, out) {
   const j = mains[i].joints;
@@ -529,6 +1233,7 @@ for (let i = 0; i < 2; i++) {
     rayonDepuis(c);
     const hit = premierImpact(ciblesRayon());
     if (hit && hit.obj.userData.isButton) return appuyer(hit.obj);
+    if (hit && hit.obj.userData.isTableau) return clicTableau(hit.uv, !!hit.obj.userData.classement);
     if (hit) return prendre(i, hit.obj, c);
     if (surDalle(p)) return prendre(i, plateau, tenant);
   };
@@ -562,39 +1267,80 @@ let enAR = false, compteRecentrage = 0;
 const btnVR = document.getElementById('btnVR'), btnAR = document.getElementById('btnAR'), msg = document.getElementById('msg');
 
 async function lancer(mode) {
+  initAudio();
   try {
     const session = await navigator.xr.requestSession(mode, { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
     enAR = mode === 'immersive-ar';
     scene.background = enAR ? null : FOND;
+    // en VR le fond doit être opaque (sinon le casque peut afficher du noir) ; en AR il est transparent
+    renderer.setClearColor(enAR ? 0x000000 : FOND, enAR ? 0 : 1);
     decor.visible = !enAR;
     modelesMain.forEach(m => (m.visible = !enAR));
     session.addEventListener('end', () => {
       [0, 1].forEach(lacher);
       scene.background = FOND; decor.visible = true; enAR = false;
+      renderer.setClearColor(FOND, 1);
       document.getElementById('panneau').style.display = '';
     });
     await renderer.xr.setSession(session);
     document.getElementById('panneau').style.display = 'none';
-    compteRecentrage = 20;   // attendre que la position de la tête soit connue
+    compteRecentrage = 20;
   } catch (e) {
     msg.textContent = 'Impossible de démarrer : ' + e.message;
   }
 }
+
+/* --- Notice déroulante : l'onglet s'ouvre selon l'appareil détecté --- */
+const notice = document.getElementById('notice');
+function ongletNotice(o) {
+  notice.querySelectorAll('[data-o]').forEach(el => el.classList.toggle('actif', el.dataset.o === o));
+}
+notice.querySelectorAll('.onglets button').forEach(b => (b.onclick = () => ongletNotice(b.dataset.o)));
+let ongletAppareil = matchMedia('(pointer: coarse)').matches ? 'tablette' : 'ordi';
+ongletNotice(ongletAppareil);
+document.getElementById('btnAide').onclick = () => { notice.hidden = !notice.hidden; };
+document.getElementById('fermerAide').onclick = () => { notice.hidden = true; };
+/* --- Application installable (PWA) --- */
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+const btnInstaller = document.getElementById('btnInstaller'), astuceIOS = document.getElementById('astuceIOS');
+const dejaInstallee = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone;
+let invitation = null;
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); invitation = e;
+  if (!dejaInstallee) btnInstaller.hidden = false;
+});
+addEventListener('appinstalled', () => { btnInstaller.hidden = true; invitation = null; });
+// iPad / iPhone : Safari n'a pas d'invitation automatique, on affiche l'astuce
+const estIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (estIOS && !dejaInstallee) btnInstaller.hidden = false;
+btnInstaller.onclick = async () => {
+  if (invitation) { invitation.prompt(); const r = await invitation.userChoice; if (r.outcome === 'accepted') btnInstaller.hidden = true; invitation = null; }
+  else if (estIOS) astuceIOS.hidden = !astuceIOS.hidden;
+};
+document.getElementById('fermerIOS').onclick = () => (astuceIOS.hidden = true);
+
 btnVR.onclick = () => lancer('immersive-vr');
+// le panneau se replie en une petite étiquette pour libérer la vue
+const panneau = document.getElementById('panneau'), btnReplier = document.getElementById('replier');
+function replier(oui) { panneau.classList.toggle('replie', oui); btnReplier.textContent = oui ? '+' : '–'; }
+document.getElementById('entete').onclick = () => replier(!panneau.classList.contains('replie'));
 btnAR.onclick = () => lancer('immersive-ar');
 
 (async () => {
   if (!window.isSecureContext) { msg.textContent = 'La page doit être servie en HTTPS pour le casque.'; return; }
-  if (!navigator.xr) { msg.textContent = 'WebXR indisponible ici : ouvre cette page dans le navigateur du Quest. Tu peux quand même manipuler les réglettes à la souris.'; return; }
+  if (!navigator.xr) { msg.textContent = 'WebXR indisponible ici : ouvre cette page dans le navigateur du Quest. Tu peux quand même jouer à la souris.'; replier(true); return; }
   try { btnVR.disabled = !(await navigator.xr.isSessionSupported('immersive-vr')); } catch (e) {}
+  if (!btnVR.disabled) ongletNotice(ongletAppareil = 'casque');
   try { btnAR.disabled = !(await navigator.xr.isSessionSupported('immersive-ar')); } catch (e) {}
-  if (btnVR.disabled && btnAR.disabled) msg.textContent = 'Pas de casque détecté : mode ordinateur uniquement.';
+  if (btnVR.disabled && btnAR.disabled) { msg.textContent = 'Pas de casque détecté : mode ordinateur uniquement.'; replier(true); }
 })();
 
 function recentrer() {
   if (!renderer.xr.isPresenting) {
-    plateau.position.set(0, 0.8, -0.08); plateau.rotation.set(0, 0, 0);
-    camera.position.set(0, 1.32, 0.62); orbit.target.set(0, 0.8, -0.08); orbit.update();
+    plateau.position.set(0, 0.8, -0.04); plateau.rotation.set(0, 0, 0);
+    cadrer();
     return;
   }
   const cam = renderer.xr.getCamera();
@@ -602,7 +1348,7 @@ function recentrer() {
   const d = cam.getWorldDirection(new THREE.Vector3()); d.y = 0;
   if (d.lengthSq() < 1e-6) d.set(0, 0, -1);
   d.normalize();
-  plateau.position.set(p.x + d.x * 0.42, Math.max(0.45, p.y - 0.58), p.z + d.z * 0.42);
+  plateau.position.set(p.x + d.x * 0.5, Math.max(0.45, p.y - 0.55), p.z + d.z * 0.5);
   plateau.rotation.set(0, Math.atan2(-d.x, -d.z), 0);
 }
 
@@ -620,48 +1366,65 @@ function rayonSouris(e) {
 }
 renderer.domElement.addEventListener('pointerdown', e => {
   if (renderer.xr.isPresenting || e.button !== 0) return;
+  // 2e doigt pendant qu'on tient une réglette : quart de tour
+  if (glisse) { if (e.pointerId !== glisse.id) { glisse.r.quaternion.premultiply(qY); glisse.tourne = true; } return; }
   rayonSouris(e);
-  const hits = raycaster.intersectObjects(ciblesRayon(), true);
-  if (!hits.length) return;
-  let o = hits[0].object;
-  while (o && !o.userData.isRod && !o.userData.isButton) o = o.parent;
-  if (!o) return;
+  const h = premierImpact(ciblesRayon());
+  if (!h) return;
+  let o = h.obj;
   if (o.userData.isButton) { appuyer(o); return; }
+  if (o.userData.isTableau) { clicTableau(h.uv, !!o.userData.classement); return; }
+  const hits = raycaster.intersectObject(o, true);
+  const point = hits.length ? hits[0].point : o.getWorldPosition(new THREE.Vector3());
+  const nouveau = !!o.userData.distributeur;
   if (o.userData.distributeur) {
     // sur ordinateur, la nouvelle réglette arrive couchée sous le pointeur
     const r = creerReglette(o.userData.n);
     plateau.add(r); reglettes.push(r);
-    const loc = plateau.worldToLocal(hits[0].point.clone());
+    const loc = plateau.worldToLocal(point.clone());
     r.position.set(loc.x, U / 2, loc.z + U);
-    hits[0].point.copy(plateau.localToWorld(r.position.clone()));
+    point.copy(plateau.localToWorld(r.position.clone()));
     o = r;
   }
   orbit.enabled = false;
   const haut = new THREE.Vector3(0, 1, 0).applyQuaternion(plateau.quaternion);
-  planGlisse.setFromNormalAndCoplanarPoint(haut, hits[0].point);
-  glisse = { r: o, decalage: o.getWorldPosition(new THREE.Vector3()).sub(hits[0].point) };
+  planGlisse.setFromNormalAndCoplanarPoint(haut, point);
+  const decalage = o.getWorldPosition(new THREE.Vector3()).sub(point);
+  // au doigt, la réglette se tient un peu au-dessus du doigt pour rester visible
+  const doigt = e.pointerType === 'touch' ? new THREE.Vector3(0, 0, -1.8 * U).applyQuaternion(plateau.quaternion) : new THREE.Vector3();
+  glisse = { r: o, decalage, doigt, id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(),
+             depart: o.position.clone(), nouveau, bouge: false, tourne: false };
   renderer.domElement.setPointerCapture(e.pointerId);
 });
 renderer.domElement.addEventListener('pointermove', e => {
   if (renderer.xr.isPresenting) return;
   rayonSouris(e);
   if (glisse) {
+    if (e.pointerId !== glisse.id) return;
+    if (!glisse.bouge && Math.hypot(e.clientX - glisse.x, e.clientY - glisse.y) < 8) return;   // encore un simple toucher
+    glisse.bouge = true;
     const pt = new THREE.Vector3();
     if (raycaster.ray.intersectPlane(planGlisse, pt)) {
-      pt.add(glisse.decalage);
+      pt.add(glisse.decalage).add(glisse.doigt);
       glisse.r.position.copy(plateau.worldToLocal(pt));
     }
   } else {
     const h = premierImpact(ciblesRayon());
     survol = h && h.obj.userData.isRod ? h.obj : null;
-    renderer.domElement.style.cursor = h ? 'grab' : 'default';
+    renderer.domElement.style.cursor = h ? 'pointer' : 'default';
   }
 });
-const finGlisse = () => {
-  if (!glisse) return;
-  poser(glisse.r);
-  survol = glisse.r.parent ? glisse.r : null;
+const finGlisse = e => {
+  if (!glisse || (e && e.pointerId !== glisse.id)) return;
+  const g = glisse, r = g.r;
   glisse = null; orbit.enabled = true;
+  // simple toucher / clic sur une réglette déjà posée : quart de tour sur place
+  if (!g.bouge && !g.nouveau && !g.tourne && e && e.type === 'pointerup' && performance.now() - g.t < 500) {
+    r.position.copy(g.depart);
+    r.quaternion.premultiply(qY);
+  }
+  poser(r);
+  survol = r.parent ? r : null;
 };
 renderer.domElement.addEventListener('pointerup', finGlisse);
 renderer.domElement.addEventListener('pointercancel', finGlisse);
@@ -673,10 +1436,9 @@ function tourner(r, q) {
   r.quaternion.premultiply(q);
   if (!glisse || glisse.r !== r) poser(r);
 }
-renderer.domElement.addEventListener('contextmenu', e => {
-  e.preventDefault();
-  tourner(glisse ? glisse.r : survol, qY);
-});
+// pas de menu contextuel ni de loupe sur un appui long (tablettes)
+renderer.domElement.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+renderer.domElement.addEventListener('contextmenu', e => { e.preventDefault(); tourner(glisse ? glisse.r : survol, qY); });
 addEventListener('keydown', e => {
   const r = glisse ? glisse.r : survol;
   if (e.key === 'r' || e.key === 'R') tourner(r, qY);
@@ -686,38 +1448,55 @@ addEventListener('keydown', e => {
     supprimer(r); survol = null;
   }
 });
-
+// cadrage de la caméra hors casque : recule si l'écran est étroit (tablette en portrait)
+function cadrer() {
+  const v = VUES[vue];
+  const k = Math.max(1, 1.3 / camera.aspect);
+  camera.position.copy(v.cible).add(v.pos.clone().sub(v.cible).multiplyScalar(k));
+  orbit.target.copy(v.cible); orbit.update();
+}
+document.getElementById('btnVue').onclick = () => {
+  vue = vue === '3d' ? 'dessus' : '3d';
+  document.getElementById('btnVue').textContent = vue === '3d' ? 'Vue de dessus' : 'Vue 3D';
+  cadrer();
+};
+document.getElementById('btnCadre').onclick = () => cadrer();
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  cadrer();
 });
+cadrer();
 
 /* ------------------------------------------------------------------
-   Boucle
+   Démarrage et boucle
    ------------------------------------------------------------------ */
+charger();
+construireOmbre();
+majBoutons();
+verifier();
+if (!state.joueur) ouvrirChoix();
+
 const enSurvol = new Set();
 const tmp = new THREE.Vector3();
+const horloge = new THREE.Clock();
 renderer.setAnimationLoop(() => {
+  const dt = Math.min(horloge.getDelta(), 0.05);
   enSurvol.clear();
 
   if (renderer.xr.isPresenting) {
     if (compteRecentrage > 0 && --compteRecentrage === 0) recentrer();
-
     for (let i = 0; i < 2; i++) {
       const c = ctrls[i], src = c.userData.source;
       if (!src) { rayons[i].visible = false; continue; }
       const main = !!src.hand;
       if (main) majAncre(i);
-
-      // survol de proximité
       let p = null;
       if (main) { if (pointPince(i, tmp)) p = tmp; }
       else { grips[i].getWorldPosition(tmp); p = tmp; }
       const proche = !prises[i] && p ? cibleProche(p) : null;
       if (proche) enSurvol.add(proche);
-
-      // rayon
       rayons[i].visible = !prises[i] && !proche;
       if (rayons[i].visible) {
         rayonDepuis(c);
@@ -725,13 +1504,12 @@ renderer.setAnimationLoop(() => {
         rayons[i].scale.z = hit ? hit.distance : (main ? 0.25 : 1.2);
         if (hit && hit.obj.userData.isRod) enSurvol.add(hit.obj);
       }
-
-      // appui des boutons du bout de l'index
       if (main && mains[i].joints && mains[i].joints['index-finger-tip']) {
         mains[i].joints['index-finger-tip'].getWorldPosition(tmp);
         for (const b of boutons) {
+          if (!b.visible) continue;
           const l = b.worldToLocal(tmp.clone());
-          if (Math.abs(l.x) < 2.5 * U + 0.008 && Math.abs(l.z) < U + 0.008 && l.y < 0.3 * U + 0.006 && l.y > -0.02) appuyer(b);
+          if (Math.abs(l.x) < b.userData.w / 2 * U + 0.008 && Math.abs(l.z) < b.userData.d / 2 * U + 0.008 && l.y < 0.3 * U + 0.006 && l.y > -0.02) appuyer(b);
         }
       }
     }
@@ -744,12 +1522,34 @@ renderer.setAnimationLoop(() => {
     const e = estTenue(r) ? 0x555555 : enSurvol.has(r) ? 0x2a2a2a : 0x000000;
     if (r.material.emissive.getHex() !== e) r.material.emissive.setHex(e);
   }
+  majConfettis(dt);
+  // les indices clignotent doucement pour ne pas être confondus avec l'ombre
+  const a = 0.35 + 0.3 * (0.5 + 0.5 * Math.sin(horloge.elapsedTime * 4));
+  for (const g of groupeIndices.children) g.material.opacity = a;
 
   soleil.position.set(plateau.position.x + 0.5, plateau.position.y + 1.4, plateau.position.z + 0.6);
   soleil.target.position.copy(plateau.position);
 
   renderer.render(scene, camera);
 });
+
+// Petit accès de test depuis la console : CUISENAIRE.resoudre() pose la solution
+window.CUISENAIRE = {
+  resoudre() {
+    viderPlateau();
+    const niv = NIVEAUX[state.niveau], { ox, oz } = origineNiveau(niv);
+    for (const [n, i, j, o] of niv.sol) {
+      const r = creerReglette(n);
+      if (o === 'v') r.rotation.y = -Math.PI / 2;
+      const w = o === 'h' ? n : 1, d = o === 'h' ? 1 : n;
+      r.position.set((ox + j - BW / 2 + w / 2) * U, U / 2, (oz + i - BD / 2 + d / 2) * U);
+      plateau.add(r); reglettes.push(r);
+    }
+    changement();
+  },
+  niveau: k => allerNiveau(k), state, appuyer: nom => appuyer(B[nom]), clicTableau,
+  tuile: a => appuyer(TUILES_CHOIX.find(b => b.userData.action === a)), profils: () => profils,
+};
 </script>
 </body>
 </html>
