@@ -296,7 +296,7 @@ const REGLETTES = {
 
 let compet = null;        // compétition, côté joueur : { code, lien, etat: 'attente'|'jeu'|'fin', fin, points, ... }
 let arene = null;         // compétition, côté animateur
-const state = { gravite: true, nombres: false, jeu: true, niveau: 0, commande: true, commandeVue: false, indices: 0, aide: false, reussis: {}, choix: false, joueur: null };   // reussis[niveau] = 'or' (sans aide) | 'argent' (avec aide)
+const state = { gravite: true, nombres: false, jeu: true, niveau: 0, commande: true, commandeVue: false, indices: 0, aide: false, aides: [], reussis: {}, choix: false, joueur: null };   // reussis[niveau] = 'or' (sans aide) | 'argent' (avec aide)
 
 /* ------------------------------------------------------------------
    Rendu, scène, caméra
@@ -371,6 +371,13 @@ const sansRaycast = o => { o.raycast = () => {}; return o; };
 // Son de réussite (WebAudio), créé au premier geste de l'utilisateur
 let audio = null;
 function initAudio() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {} }
+function clic() {
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.type = 'square'; o.frequency.value = 900;
+  g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.07);
+}
 function carillon() {
   if (!audio) return;
   const t0 = audio.currentTime;
@@ -393,12 +400,12 @@ const plateau = new THREE.Group();
 plateau.position.set(0, 0.8, -0.04);
 scene.add(plateau);
 
-const xMin = -19 * U, xMax = 19 * U, zMin = -11 * U, zMax = 11 * U;
+const xMin = -19 * U, xMax = 19 * U, zMin = -12 * U, zMax = 11 * U;
 const dalle = new THREE.Mesh(
   new THREE.BoxGeometry(xMax - xMin, 0.02, zMax - zMin),
   new THREE.MeshStandardMaterial({ color: '#dcbf93', roughness: 0.85 })
 );
-dalle.position.set(0, -0.0101, 0);
+dalle.position.set(0, -0.0101, (zMin + zMax) / 2);
 dalle.receiveShadow = true; dalle.castShadow = true;
 plateau.add(dalle);
 const dalleHalf = new THREE.Vector3((xMax - xMin) / 2, 0.01, (zMax - zMin) / 2);
@@ -431,8 +438,9 @@ function zone(x0, x1, z0, z1, couleur, texte, largeurTexte = 6) {
   }
 }
 // Poubelle (coin arrière droit) et panier (bande avant)
-const poub = { x0: 10 * U, x1: 18.5 * U, z0: -10.6 * U, z1: -7.6 * U };
-zone(10, 18.5, -10.6, -7.6, '#e04848', 'Poubelle', 7);
+// poubelle au fond à droite, à bonne distance des boutons (pour ne pas en toucher un en jetant une réglette)
+const poub = { x0: 10 * U, x1: 18.5 * U, z0: -11.7 * U, z1: -8.8 * U };
+zone(10, 18.5, -11.7, -8.8, '#e04848', 'Poubelle', 7);
 const PANIER = { x0: -18.5, x1: 18.5, z0: 7.6, z1: 10.6 };
 zone(PANIER.x0, PANIER.x1, PANIER.z0, PANIER.z1, '#9fc3dd', 'Panier', 5);
 
@@ -626,9 +634,12 @@ function dessinerListeJoueurs(g) {
     g.fillText(AVATARS[a].nom.replace(/^(Le |La )/, ''), 118, y - 11);
     g.font = '20px system-ui, sans-serif'; g.fillStyle = CASQUETTES[c].f;
     g.fillText(`casquette ${CASQUETTES[c].nom}`, 118, y + 13);
-    g.textAlign = 'right'; g.font = 'bold 28px system-ui, sans-serif';
-    g.fillText(String(e.n), 448, y); g.textAlign = 'left';
-    etoile(g, 474, y, 16, e.n ? '#f5b301' : null, e.n ? '#8a5a00' : '#c3cad2');
+    // étoiles d'or et d'argent comptées séparément
+    g.textAlign = 'right'; g.font = 'bold 26px system-ui, sans-serif'; g.fillStyle = '#1d2733';
+    g.fillText(String(e.or), 386, y);
+    etoile(g, 406, y, 15, '#f5b301', '#8a5a00');
+    g.fillStyle = '#1d2733'; g.fillText(String(e.n - e.or), 460, y); g.textAlign = 'left';
+    etoile(g, 480, y, 15, '#c9d1da', '#6b7785');
     lignesClassement.push({ a, c, y0: y - 26, y1: y + 26 });
     y += 54;
   }
@@ -685,7 +696,7 @@ function dessinerEcran() {
   if (!state.jeu) {
     g.fillStyle = '#b3122a'; g.font = 'bold 54px system-ui, sans-serif'; g.fillText('Bac à sable', 40, 70);
     g.fillStyle = '#1d2733'; g.font = '36px system-ui, sans-serif';
-    ['Construis librement avec les réglettes.', 'Ta construction est gardée en mémoire.', 'Bouton « Mode » pour revenir au jeu des ombres.']
+    ['Construis librement avec les réglettes.', 'Ta construction est gardée en mémoire.', 'Bouton « Mode » (deux appuis) pour revenir au jeu.']
       .forEach((s, k) => g.fillText(s, 40, 170 + k * 60));
     ecranTex.needsUpdate = true; return;
   }
@@ -733,7 +744,12 @@ function dessinerEcran() {
     g.fillText('sans dépasser.', 40, 214);
   }
   g.fillStyle = messageCouleur; g.font = 'bold 40px system-ui, sans-serif';
-  g.fillText(messageCourant, 40, 450);
+  // message sur une ou deux lignes (\n), police réduite si besoin pour tenir dans le panneau
+  const lignes = messageCourant.split('\n');
+  let taille = lignes.length > 1 ? 32 : 40;
+  g.font = `bold ${taille}px system-ui, sans-serif`;
+  while (taille > 20 && Math.max(...lignes.map(l => g.measureText(l).width)) > 950) { taille -= 2; g.font = `bold ${taille}px system-ui, sans-serif`; }
+  lignes.forEach((l, k) => g.fillText(l, 40, (lignes.length > 1 ? 430 : 450) - (lignes.length - 1) * 21 + k * 42));
   ecranTex.needsUpdate = true;
 }
 
@@ -990,8 +1006,11 @@ function verifier() {
       if (compet && compet.etat === 'jeu') niveauReussiCompet();
     }
     messageCouleur = '#0f8a3b';
+    const pluriel = state.aides.length > 1 ? 's' : '';
     messageCourant = state.aide
-      ? (state.reussis[state.niveau] === 'or' ? 'Bravo ! (ton étoile d\u2019or est déjà gagnée)' : 'Bravo ! Étoile d\u2019argent. Sans aide : l\u2019or !')
+      ? (state.reussis[state.niveau] === 'or'
+          ? `Bravo ! (ton étoile d\u2019or est déjà gagnée)`
+          : `Bravo ! Étoile d\u2019argent.\nAide${pluriel} utilisée${pluriel} : ${listeAides()}\nRefais-le sans aide pour gagner l\u2019étoile d\u2019or !`)
       : 'Bravo ! Étoile d\u2019or gagnée !';
     if (compet && compet.etat === 'jeu') messageCourant = `Bravo ! +${CASES[state.niveau]} points`;
   } else {
@@ -1008,15 +1027,20 @@ function verifier() {
 
 function changement() { verifier(); sauver(); }
 
+function noterAide(nom) { if (!state.aides.includes(nom)) state.aides.push(nom); }
+const listeAides = () => state.aides.length ? state.aides.map(a => `« ${a} »`).join(' et ') : 'une aide';
 function allerNiveau(k) {
   state.niveau = (k + NIVEAUX.length) % NIVEAUX.length;
-  state.indices = 0; state.commandeVue = false; state.aide = false; dejaReussi = false;
+  state.indices = 0; state.commandeVue = false; state.aide = false; state.aides = []; dejaReussi = false;
   viderPlateau(); viderIndices(); construireOmbre(); changement();
   remplirPanierCompet();
 }
 // compétition avec « panier rempli d'avance » : les réglettes du bon de commande sont déposées à chaque animal
 function remplirPanierCompet() {
-  if (compet && compet.etat === 'jeu' && compet.panier && !(compet.faits && compet.faits.has(state.niveau))) commandePrete();
+  if (compet && compet.etat === 'jeu' && compet.panier && !(compet.faits && compet.faits.has(state.niveau))) {
+    commandePrete();
+    state.aide = false;   // règle de la partie, pas une aide demandée : l'étoile d'or reste possible
+  }
 }
 
 /* --- Confettis --- */
@@ -1088,10 +1112,10 @@ const B = {
   prete:  creerBouton(BX_G, BZ[2], 'prete', '#c26a00'),
   indice: creerBouton(BX_G, BZ[3], 'indice', '#7a4fb0'),
   recom:  creerBouton(BX_G, BZ[4], 'recom', '#a12b2b'),
-  mode:   creerBouton(BX_D, BZ[0], 'mode', '#2f7a4a'),
-  cmd:    creerBouton(BX_D, BZ[1], 'cmd', '#2f7a4a'),
-  grav:   creerBouton(BX_D, BZ[2], 'grav', '#4b5563'),
-  nomb:   creerBouton(BX_D, BZ[3], 'nomb', '#4b5563'),
+  nomb:   creerBouton(BX_D, BZ[0], 'nomb', '#4b5563'),
+  grav:   creerBouton(BX_D, BZ[1], 'grav', '#4b5563'),
+  cmd:    creerBouton(BX_D, BZ[2], 'cmd', '#2f7a4a'),
+  mode:   creerBouton(BX_D, BZ[3], 'mode', '#2f7a4a'),
   centre: creerBouton(BX_D, BZ[4], 'centre', '#4b5563'),
   joueur: creerBouton(BX_G, -9, 'joueur', '#c99a06'),   // sous le tableau « Mes animaux »
 };
@@ -1151,7 +1175,7 @@ function majBoutons() {
   setTexteBouton(B.prete, 'Commande prête');
   setTexteBouton(B.indice, 'Indice');
   setTexteBouton(B.recom, confirmRecom ? 'Confirmer ?' : 'Recommencer');
-  setTexteBouton(B.mode, state.jeu ? 'Mode : ombres' : 'Mode : bac à sable');
+  setTexteBouton(B.mode, confirmMode ? 'Confirmer ?' : state.jeu ? 'Mode : ombres' : 'Mode : bac à sable');
   setTexteBouton(B.cmd, state.commande ? 'Commande : oui' : 'Commande : non');
   setTexteBouton(B.grav, state.gravite ? 'Gravité : oui' : 'Gravité : non');
   setTexteBouton(B.nomb, state.nombres ? 'Nombres : oui' : 'Nombres : non');
@@ -1167,13 +1191,13 @@ function majBoutons() {
     if (compet.etat === 'fin') B.prec.visible = B.suiv.visible = false;
   }
 }
-let confirmRecom = 0;
+let confirmRecom = 0, confirmMode = 0;
 function appuyer(b) {
   if (!b.visible) return;
   const t = performance.now();
   if (t - b.userData.dernier < 700) return;
   b.userData.dernier = t;
-  initAudio();
+  initAudio(); clic();
   b.scale.y = 0.5; setTimeout(() => (b.scale.y = 1), 150);
   switch (b.userData.action) {
     case 'prec':
@@ -1183,14 +1207,19 @@ function appuyer(b) {
       else allerNiveau(state.niveau + sens);
       break;
     }
-    case 'prete': commandePrete(); break;
+    case 'prete':
+      commandePrete(); noterAide('Commande prête');
+      messageCourant = 'Aide « Commande prête » : ce niveau donnera une étoile d\u2019argent.'; messageCouleur = '#6b7785'; dessinerEcran();
+      break;
     case 'indice':
       state.indices = Math.min(state.indices + 1, NIVEAUX[state.niveau].sol.length);
-      state.aide = true; montrerIndices(); break;
+      state.aide = true; noterAide('Indice'); montrerIndices();
+      messageCourant = 'Aide « Indice » : ce niveau donnera une étoile d\u2019argent.'; messageCouleur = '#6b7785'; dessinerEcran();
+      break;
     case 'recom':
-      if (state.jeu || t - confirmRecom < 2500) {
+      if (state.jeu || (confirmRecom && t - confirmRecom < 2500)) {
         confirmRecom = 0; viderPlateau();
-        if (state.jeu) { state.indices = 0; state.commandeVue = false; state.aide = false; viderIndices(); }
+        if (state.jeu) { state.indices = 0; state.commandeVue = false; state.aide = false; state.aides = []; viderIndices(); }
         changement();
         remplirPanierCompet();
       } else {
@@ -1201,7 +1230,7 @@ function appuyer(b) {
     case 'joueur': state.choix ? fermerChoix() : ouvrirChoix(); break;
     case 'go': choisirJoueur(); break;
     case 'raz':
-      if (t - confirmRaz < 2500) {
+      if (confirmRaz && t - confirmRaz < 2500) {
         // efface les étoiles et le bac à sable du joueur sélectionné
         confirmRaz = 0;
         const k = cleJoueur(sel.a, sel.c);
@@ -1216,7 +1245,11 @@ function appuyer(b) {
         setTimeout(() => { if (confirmRaz === t) { confirmRaz = 0; majChoix(); } }, 2500);
       }
       break;
-    case 'mode': changerMode(); break;
+    case 'mode':
+      // deux appuis : changer de mode vide le plateau
+      if (confirmMode && t - confirmMode < 2500) { confirmMode = 0; changerMode(); }
+      else { confirmMode = t; setTimeout(() => { if (confirmMode === t) { confirmMode = 0; majBoutons(); } }, 2500); }
+      break;
     case 'cmd': state.commande = !state.commande; changement(); break;
     case 'grav': state.gravite = !state.gravite; sauver(); break;
     case 'nomb':
@@ -1283,7 +1316,7 @@ function changerMode() {
   if (!state.jeu) bacASable = serialiser();
   state.jeu = !state.jeu;
   viderPlateau(); viderIndices();
-  state.indices = 0; state.commandeVue = false; state.aide = false; dejaReussi = false;
+  state.indices = 0; state.commandeVue = false; state.aide = false; state.aides = []; dejaReussi = false;
   if (!state.jeu) restaurer(bacASable);
   construireOmbre(); changement();
 }
@@ -1676,10 +1709,16 @@ renderer.setAnimationLoop(() => {
       }
       if (main && mains[i].joints && mains[i].joints['index-finger-tip']) {
         mains[i].joints['index-finger-tip'].getWorldPosition(tmp);
+        // on n'appuie que si le bout de l'index arrive PAR LE DESSUS du bouton
+        // (évite les appuis involontaires quand la main frôle un bouton de côté)
         for (const b of boutons) {
           if (!b.visible) continue;
           const l = b.worldToLocal(tmp.clone());
-          if (Math.abs(l.x) < b.userData.w / 2 * U + 0.008 && Math.abs(l.z) < b.userData.d / 2 * U + 0.008 && l.y < 0.3 * U + 0.006 && l.y > -0.02) appuyer(b);
+          const dedans = Math.abs(l.x) < b.userData.w / 2 * U && Math.abs(l.z) < b.userData.d / 2 * U;
+          const haut = 0.3 * U;
+          const avant = b.userData.doigt && b.userData.doigt[i];
+          if (dedans && avant !== undefined && avant > haut + 0.004 && l.y <= haut + 0.002 && l.y > -0.02) appuyer(b);
+          (b.userData.doigt || (b.userData.doigt = []))[i] = dedans ? l.y : undefined;
         }
       }
     }
