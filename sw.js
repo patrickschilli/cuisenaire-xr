@@ -1,6 +1,6 @@
 // Service worker : permet d'installer l'application et d'y jouer sans connexion
 // (après une première visite en ligne). Changer VERSION pour forcer une mise à jour.
-const VERSION = 'ombres-v1';
+const VERSION = 'ombres-v2';
 const COQUILLE = ['./', './index.html', './manifest.webmanifest', './icone-192.png', './icone-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

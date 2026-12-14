@@ -567,15 +567,15 @@ function dessinerEcran() {
     g.fillStyle = '#1d2733'; g.font = 'bold 32px system-ui, sans-serif';
     g.fillText(state.commande ? 'Bon de commande :' : 'Commande (aide) :', 40, 162);
     const cmd = commandeDe(niv);
-    const k = 19;   // pixels par unité
+    const k = 26;   // pixels par unité : la blanche est un carré de k × k
     let x = 40, y = 214;
     g.font = 'bold 32px system-ui, sans-serif';
     for (const [n, q] of cmd) {
       const w = 74 + n * k + 26;
       if (x + w > 990) { x = 40; y += 56; }
       g.fillStyle = '#1d2733'; g.fillText(`${q} ×`, x, y);
-      g.fillStyle = REGLETTES[n].c; g.fillRect(x + 70, y - 15, n * k, 30);
-      g.lineWidth = 2; g.strokeStyle = '#333'; g.strokeRect(x + 70, y - 15, n * k, 30);
+      g.fillStyle = REGLETTES[n].c; g.fillRect(x + 70, y - k / 2, n * k, k);
+      g.lineWidth = 2; g.strokeStyle = '#333'; g.strokeRect(x + 70, y - k / 2, n * k, k);
       x += w;
     }
   } else {
