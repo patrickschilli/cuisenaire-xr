@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Mission Cuisenaire – réglettes en réalité virtuelle</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #dfe7ef; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  canvas { display: block; touch-action: none; }
+  #panneau {
+    position: absolute; top: 12px; left: 12px; max-width: 380px;
+    background: rgba(255,255,255,.92); border-radius: 14px; padding: 14px 16px;
+    box-shadow: 0 4px 18px rgba(0,0,0,.15); color: #1d2733; font-size: 14px; line-height: 1.4;
+  }
+  #panneau h1 { font-size: 17px; margin: 0 0 8px; color: #b3122a; }
+  .xrbtn {
+    display: block; width: 100%; margin: 6px 0; padding: 11px 12px; font-size: 15px; font-weight: 600;
+    border: 0; border-radius: 10px; color: #fff; cursor: pointer;
+  }
+  #btnVR { background: #2149c9; }
+  #btnAR { background: #0f8a3b; }
+  .xrbtn:disabled { background: #9aa5b1; cursor: not-allowed; }
+  #msg { font-size: 12.5px; color: #8a1b1b; margin: 4px 0; }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; font-weight: 600; }
+  ul { padding-left: 18px; margin: 6px 0; }
+  kbd { background: #eef1f5; border: 1px solid #c9d1db; border-radius: 4px; padding: 0 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="panneau">
+  <h1>Mission Cuisenaire · réglettes 3D</h1>
+  <button class="xrbtn" id="btnVR" disabled>Entrer en réalité virtuelle</button>
+  <button class="xrbtn" id="btnAR" disabled>Entrer en réalité mixte (sur ta table)</button>
+  <div id="msg"></div>
+  <details>
+    <summary>Mode d'emploi</summary>
+    <b>Dans le casque (mains ou manettes)</b>
+    <ul>
+      <li><b>Pince</b> pouce + index (ou gâchette) près d'une réglette pour l'attraper, relâche pour la poser.</li>
+      <li>Pince <b>de loin</b> avec le rayon pour attraper une réglette éloignée.</li>
+      <li>Prends une réglette dans <b>l'escalier</b> du fond : tu en obtiens une nouvelle.</li>
+      <li>Pose-la dans la <b>poubelle</b> rouge pour la supprimer.</li>
+      <li>Attrape le <b>bord du plateau</b> pour le déplacer (pratique en réalité mixte pour le poser sur ta vraie table).</li>
+      <li>Appuie du bout de l'index sur les <b>boutons</b> du plateau.</li>
+    </ul>
+    <b>Sur ordinateur</b>
+    <ul>
+      <li>Glisser une réglette pour la déplacer, glisser le fond pour tourner la vue, molette pour zoomer.</li>
+      <li><kbd>R</kbd> ou clic droit : tourner de 90°, <kbd>V</kbd> : redresser / coucher, <kbd>Suppr</kbd> : supprimer.</li>
+    </ul>
+  </details>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
+import { XRHandModelFactory } from 'three/addons/webxr/XRHandModelFactory.js';
+
+/* ------------------------------------------------------------------
+   Réglages
+   ------------------------------------------------------------------ */
+const U = 0.03;              // taille de la réglette blanche : 3 cm (échelle ×3)
+const BW = 24, BD = 14;      // zone de travail quadrillée : 24 × 14 unités
+const TOL = 0.02;            // tolérance de saisie (m)
+const STORE = 'cuisenaire-xr-v1';
+
+// Couleurs reprises du préambule LaTeX (c1 … c10)
+const REGLETTES = {
+  1:  { c: '#f7f7f4', t: '#222', nom: 'blanche' },
+  2:  { c: '#ff0000', t: '#fff', nom: 'rouge' },
+  3:  { c: '#8bed13', t: '#222', nom: 'vert clair' },
+  4:  { c: '#f0188f', t: '#fff', nom: 'rose' },
+  5:  { c: '#ffff00', t: '#222', nom: 'jaune' },
+  6:  { c: '#13ad1b', t: '#fff', nom: 'vert foncé' },
+  7:  { c: '#1b1b1b', t: '#fff', nom: 'noire' },
+  8:  { c: '#9c571a', t: '#fff', nom: 'marron' },
+  9:  { c: '#2124d1', t: '#fff', nom: 'bleue' },
+  10: { c: '#ff8000', t: '#222', nom: 'orange' },
+};
+
+const state = { gravite: true, nombres: false };
+
+/* ------------------------------------------------------------------
+   Rendu, scène, caméra
+   ------------------------------------------------------------------ */
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local-floor');
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const FOND = new THREE.Color('#dfe7ef');
+scene.background = FOND;
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.01, 50);
+camera.position.set(0, 1.32, 0.62);
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.target.set(0, 0.8, -0.08);
+orbit.enableDamping = true;
+orbit.update();
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8e9aa8, 1.7));
+const soleil = new THREE.DirectionalLight(0xffffff, 1.9);
+soleil.castShadow = true;
+soleil.shadow.mapSize.set(1024, 1024);
+Object.assign(soleil.shadow.camera, { left: -0.55, right: 0.55, top: 0.55, bottom: -0.55, near: 0.2, far: 4 });
+soleil.shadow.bias = -0.0005;
+scene.add(soleil, soleil.target);
+
+// Décor (masqué en réalité mixte)
+const decor = new THREE.Group();
+const sol = new THREE.Mesh(new THREE.CircleGeometry(5, 48), new THREE.MeshStandardMaterial({ color: '#c3ced9', roughness: 1 }));
+sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true;
+decor.add(sol);
+const gridSol = new THREE.GridHelper(10, 20, 0xa9b6c4, 0xb7c3cf); gridSol.position.y = 0.001;
+decor.add(gridSol);
+scene.add(decor);
+
+/* ------------------------------------------------------------------
+   Utilitaires : textures de texte
+   ------------------------------------------------------------------ */
+function texteTexture(lignes, { w = 512, h = 128, fond = null, couleur = '#222', taille = 64, gras = true, align = 'center' } = {}) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d');
+  if (fond) { g.fillStyle = fond; g.fillRect(0, 0, w, h); }
+  g.fillStyle = couleur;
+  g.font = `${gras ? 'bold ' : ''}${taille}px system-ui, sans-serif`;
+  g.textAlign = align; g.textBaseline = 'middle';
+  const L = Array.isArray(lignes) ? lignes : [lignes];
+  const pas = h / L.length;
+  L.forEach((s, k) => g.fillText(s, align === 'center' ? w / 2 : 20, pas * (k + 0.5)));
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+const sansRaycast = o => { o.raycast = () => {}; return o; };
+
+/* ------------------------------------------------------------------
+   Plateau
+   ------------------------------------------------------------------ */
+const plateau = new THREE.Group();
+plateau.position.set(0, 0.8, -0.08);
+scene.add(plateau);
+
+const xMin = (-BW / 2 - 1) * U, xMax = (BW / 2 + 7) * U;
+const zMin = (-BD / 2 - 3) * U, zMax = (BD / 2 + 3.6) * U;
+const dalle = new THREE.Mesh(
+  new THREE.BoxGeometry(xMax - xMin, 0.02, zMax - zMin),
+  new THREE.MeshStandardMaterial({ color: '#dcbf93', roughness: 0.85 })
+);
+dalle.position.set((xMin + xMax) / 2, -0.0101, (zMin + zMax) / 2);
+dalle.receiveShadow = true;
+dalle.castShadow = true;
+dalle.userData.isDalle = true;
+plateau.add(dalle);
+const dalleHalf = new THREE.Vector3((xMax - xMin) / 2, 0.01, (zMax - zMin) / 2);
+
+// Quadrillage de la zone de travail
+{
+  const pts = [];
+  for (let i = -BW / 2; i <= BW / 2; i++) pts.push(i * U, 0, -BD / 2 * U, i * U, 0, BD / 2 * U);
+  for (let j = -BD / 2; j <= BD / 2; j++) pts.push(-BW / 2 * U, 0, j * U, BW / 2 * U, 0, j * U);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  const lignes = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: '#a98454', transparent: true, opacity: 0.55 }));
+  lignes.position.y = 0.0006;
+  plateau.add(sansRaycast(lignes));
+}
+
+// Poubelle
+const poub = { x0: (BW / 2 + 1) * U, x1: (BW / 2 + 6) * U, z0: -4 * U, z1: 4 * U };
+{
+  const m = new THREE.Mesh(
+    new THREE.BoxGeometry(poub.x1 - poub.x0, 0.004, poub.z1 - poub.z0),
+    new THREE.MeshStandardMaterial({ color: '#e04848', roughness: 0.7 })
+  );
+  m.position.set((poub.x0 + poub.x1) / 2, 0.002, 0);
+  m.receiveShadow = true;
+  plateau.add(sansRaycast(m));
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(poub.z1 - poub.z0, (poub.z1 - poub.z0) / 4),
+    new THREE.MeshBasicMaterial({ map: texteTexture('Poubelle', { couleur: '#fff', taille: 80 }), transparent: true }));
+  lab.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
+  lab.position.set((poub.x0 + poub.x1) / 2, 0.0045, 0);
+  plateau.add(sansRaycast(lab));
+}
+
+// Panneau d'aide dans la scène
+{
+  const tex = texteTexture([
+    'Pince pour attraper · relâche pour poser',
+    'Escalier = nouvelles réglettes · poubelle = supprimer',
+    'Attrape le bord du plateau pour le déplacer',
+  ], { w: 1024, h: 192, fond: 'rgba(255,255,255,0.9)', taille: 40, gras: false });
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.09), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+  p.position.set(-0.05, 0.42, zMin);
+  p.rotation.x = -0.15;
+  plateau.add(sansRaycast(p));
+}
+
+/* ------------------------------------------------------------------
+   Réglettes
+   ------------------------------------------------------------------ */
+const geoCache = {}, edgeCache = {}, labelCache = {};
+function geoReglette(n) {
+  if (!geoCache[n]) {
+    const g = 0.0008;
+    geoCache[n] = new RoundedBoxGeometry(n * U - g, U - g, U - g, 2, 0.0022);
+    edgeCache[n] = new THREE.EdgesGeometry(new THREE.BoxGeometry(n * U - g, U - g, U - g));
+  }
+  return geoCache[n];
+}
+function matLabel(n) {
+  if (!labelCache[n]) labelCache[n] = new THREE.MeshBasicMaterial({
+    map: texteTexture(String(n), { w: 128, h: 128, couleur: REGLETTES[n].t, taille: 92 }),
+    transparent: true, depthWrite: false,
+  });
+  return labelCache[n];
+}
+const geoLabel = new THREE.PlaneGeometry(U * 0.8, U * 0.8);
+
+function creerReglette(n) {
+  const r = new THREE.Mesh(geoReglette(n), new THREE.MeshStandardMaterial({ color: REGLETTES[n].c, roughness: 0.42 }));
+  r.castShadow = true; r.receiveShadow = true;
+  r.userData = { isRod: true, n };
+  const bord = new THREE.LineSegments(edgeCache[n], new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: n === 1 ? 0.35 : 0.15 }));
+  r.add(sansRaycast(bord));
+  const labels = new THREE.Group();
+  const d = U / 2 + 0.0004;
+  [[0, d, 0, -Math.PI / 2, 0], [0, -d, 0, Math.PI / 2, 0], [0, 0, d, 0, 0], [0, 0, -d, 0, Math.PI]].forEach(([x, y, z, rx, ry]) => {
+    const p = new THREE.Mesh(geoLabel, matLabel(n));
+    p.position.set(x, y, z); p.rotation.set(rx, ry, 0);
+    labels.add(sansRaycast(p));
+  });
+  labels.visible = state.nombres;
+  r.add(labels);
+  r.userData.labels = labels;
+  return r;
+}
+
+// Escalier distributeur (au fond)
+const distributeurs = [];
+for (let n = 1; n <= 10; n++) {
+  const r = creerReglette(n);
+  r.userData.distributeur = true;
+  r.rotation.z = Math.PI / 2;                       // debout
+  r.position.set((-8 + (n - 1) * 1.7) * U, n * U / 2, (-BD / 2 - 1.6) * U);
+  plateau.add(r);
+  distributeurs.push(r);
+}
+
+const reglettes = [];   // réglettes posées par l'utilisateur
+
+/* --- Géométrie dans le repère du plateau --- */
+const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
+function tailleDans(r, out = new THREE.Vector3()) {
+  const ax = _v2.set(1, 0, 0).applyQuaternion(r.quaternion);
+  const L = r.userData.n * U;
+  return out.set(Math.abs(ax.x) * L + (1 - Math.abs(ax.x)) * U,
+                 Math.abs(ax.y) * L + (1 - Math.abs(ax.y)) * U,
+                 Math.abs(ax.z) * L + (1 - Math.abs(ax.z)) * U);
+}
+function boiteDe(r) {
+  const s = tailleDans(r);
+  return new THREE.Box3().setFromCenterAndSize(r.position, s);
+}
+function aimanterOrientation(q) {
+  _m.makeRotationFromQuaternion(q);
+  const ex = new THREE.Vector3(), ey = new THREE.Vector3(), ez = new THREE.Vector3();
+  _m.extractBasis(ex, ey, ez);
+  const plusProche = (v, exclu) => {
+    let best = -1, bi = 0;
+    for (let i = 0; i < 3; i++) if (i !== exclu && Math.abs(v.getComponent(i)) > best) { best = Math.abs(v.getComponent(i)); bi = i; }
+    const a = new THREE.Vector3(); a.setComponent(bi, Math.sign(v.getComponent(bi)) || 1);
+    return { a, i: bi };
+  };
+  const X = plusProche(ex, -1), Y = plusProche(ey, X.i);
+  const Z = new THREE.Vector3().crossVectors(X.a, Y.a);
+  _m.makeBasis(X.a, Y.a, Z);
+  q.setFromRotationMatrix(_m);
+}
+
+function poser(r) {
+  aimanterOrientation(r.quaternion);
+  const s = tailleDans(r, new THREE.Vector3());
+  const bas = r.position.y - s.y / 2;
+  const min = r.position.clone().sub(s.clone().multiplyScalar(0.5));
+  min.x = Math.round(min.x / U) * U;
+  min.z = Math.round(min.z / U) * U;
+  const cx = min.x + s.x / 2, cz = min.z + s.z / 2;
+
+  // Poubelle ?
+  if (cx > poub.x0 && cx < poub.x1 && cz > poub.z0 && cz < poub.z1) { supprimer(r); return; }
+
+  if (state.gravite) {
+    let appui = 0;
+    const e = 1e-4;
+    for (const o of reglettes) {
+      if (o === r || o.parent !== plateau) continue;
+      const b = boiteDe(o);
+      const recouvre = b.min.x < min.x + s.x - e && b.max.x > min.x + e && b.min.z < min.z + s.z - e && b.max.z > min.z + e;
+      if (recouvre && b.min.y <= bas + U * 0.5) appui = Math.max(appui, b.max.y);
+    }
+    min.y = appui;
+  } else {
+    min.y = Math.max(0, Math.round(min.y / U) * U);
+  }
+  r.position.set(cx, min.y + s.y / 2, cz);
+  sauver();
+}
+
+function supprimer(r) {
+  const k = reglettes.indexOf(r);
+  if (k >= 0) reglettes.splice(k, 1);
+  r.removeFromParent();
+  r.material.dispose();
+  sauver();
+}
+
+/* ------------------------------------------------------------------
+   Boutons 3D
+   ------------------------------------------------------------------ */
+const boutons = [];
+function creerBouton(x, action, texte, couleur) {
+  const b = new THREE.Mesh(new RoundedBoxGeometry(5 * U, 0.6 * U, 2 * U, 2, 0.004),
+    new THREE.MeshStandardMaterial({ color: couleur, roughness: 0.5 }));
+  b.position.set(x * U, 0.3 * U, (BD / 2 + 2) * U);
+  b.castShadow = true;
+  b.userData = { isButton: true, action, dernier: 0, couleur };
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(5 * U * 0.95, 2 * U * 0.95), new THREE.MeshBasicMaterial({ transparent: true }));
+  lab.rotation.x = -Math.PI / 2; lab.position.y = 0.3 * U + 0.0006;
+  b.add(sansRaycast(lab));
+  b.userData.lab = lab;
+  plateau.add(b);
+  boutons.push(b);
+  setTexteBouton(b, texte);
+  return b;
+}
+function setTexteBouton(b, texte) {
+  const m = b.userData.lab.material;
+  if (m.map) m.map.dispose();
+  m.map = texteTexture(texte, { w: 320, h: 128, couleur: '#fff', taille: 44 });
+  m.needsUpdate = true;
+}
+const bEffacer = creerBouton(-9, 'effacer', 'Tout effacer', '#a12b2b');
+const bGravite = creerBouton(-3, 'gravite', '', '#3a5a8c');
+const bNombres = creerBouton(3, 'nombres', '', '#3a5a8c');
+creerBouton(9, 'recentrer', 'Recentrer', '#2f7a4a');
+function majBoutons() {
+  setTexteBouton(bGravite, state.gravite ? 'Gravité : oui' : 'Gravité : non');
+  setTexteBouton(bNombres, state.nombres ? 'Nombres : oui' : 'Nombres : non');
+}
+let confirmEffacer = 0;
+function appuyer(b) {
+  const t = performance.now();
+  if (t - b.userData.dernier < 700) return;
+  b.userData.dernier = t;
+  b.scale.y = 0.5; setTimeout(() => (b.scale.y = 1), 150);
+  switch (b.userData.action) {
+    case 'effacer':
+      if (t - confirmEffacer < 2500) {
+        [...reglettes].forEach(r => { if (!estTenue(r)) supprimer(r); });
+        confirmEffacer = 0; setTexteBouton(bEffacer, 'Tout effacer');
+      } else {
+        confirmEffacer = t; setTexteBouton(bEffacer, 'Confirmer ?');
+        setTimeout(() => { if (confirmEffacer === t) { confirmEffacer = 0; setTexteBouton(bEffacer, 'Tout effacer'); } }, 2500);
+      }
+      break;
+    case 'gravite': state.gravite = !state.gravite; majBoutons(); sauver(); break;
+    case 'nombres':
+      state.nombres = !state.nombres;
+      [...reglettes, ...distributeurs].forEach(r => (r.userData.labels.visible = state.nombres));
+      majBoutons(); sauver(); break;
+    case 'recentrer': recentrer(); break;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Sauvegarde locale
+   ------------------------------------------------------------------ */
+function sauver() {
+  try {
+    localStorage.setItem(STORE, JSON.stringify({
+      gravite: state.gravite, nombres: state.nombres,
+      reglettes: reglettes.filter(r => r.parent === plateau).map(r => ({ n: r.userData.n, p: r.position.toArray(), q: r.quaternion.toArray() })),
+    }));
+  } catch (e) { /* stockage indisponible */ }
+}
+function charger() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (!d) return;
+    state.gravite = d.gravite ?? true; state.nombres = d.nombres ?? false;
+    for (const it of d.reglettes || []) {
+      const r = creerReglette(it.n);
+      r.position.fromArray(it.p); r.quaternion.fromArray(it.q);
+      plateau.add(r); reglettes.push(r);
+    }
+    distributeurs.forEach(r => (r.userData.labels.visible = state.nombres));
+  } catch (e) { /* ignore */ }
+}
+charger();
+majBoutons();
+
+/* ------------------------------------------------------------------
+   Saisie (commune casque / ordinateur)
+   ------------------------------------------------------------------ */
+const prises = [null, null];   // une prise par main / manette
+function estTenue(o) { return prises.some(p => p && p.obj === o); }
+
+// Cherche la réglette la plus proche d'un point (repère monde)
+function cibleProche(pMonde) {
+  let best = null, bestD = Infinity, bestC = Infinity;
+  const loc = new THREE.Vector3(), cl = new THREE.Vector3(), c = new THREE.Vector3();
+  for (const r of [...reglettes, ...distributeurs]) {
+    if (r.parent !== plateau) continue;
+    loc.copy(pMonde); r.worldToLocal(loc);
+    const hx = r.userData.n * U / 2, h = U / 2;
+    if (Math.abs(loc.x) > hx + TOL || Math.abs(loc.y) > h + TOL || Math.abs(loc.z) > h + TOL) continue;
+    cl.set(THREE.MathUtils.clamp(loc.x, -hx, hx), THREE.MathUtils.clamp(loc.y, -h, h), THREE.MathUtils.clamp(loc.z, -h, h));
+    const d = loc.distanceTo(cl);
+    const dc = pMonde.distanceTo(r.getWorldPosition(c));
+    if (d < bestD - 1e-4 || (Math.abs(d - bestD) <= 1e-4 && dc < bestC)) { best = r; bestD = d; bestC = dc; }
+  }
+  return best;
+}
+function surDalle(pMonde) {
+  const loc = dalle.worldToLocal(pMonde.clone());
+  return Math.abs(loc.x) <= dalleHalf.x + TOL && Math.abs(loc.z) <= dalleHalf.z + TOL && Math.abs(loc.y) <= dalleHalf.y + TOL;
+}
+
+function prendre(i, cible, tenant) {
+  if (cible.userData.distributeur) {
+    const r = creerReglette(cible.userData.n);
+    r.position.copy(cible.position); r.quaternion.copy(cible.quaternion);
+    plateau.add(r); reglettes.push(r);
+    cible = r;
+  }
+  prises.forEach((p, k) => { if (p && p.obj === cible && k !== i) prises[k] = null; });
+  tenant.updateMatrixWorld(true);
+  tenant.attach(cible);
+  prises[i] = { obj: cible, tenant };
+}
+function lacher(i) {
+  const p = prises[i];
+  if (!p) return;
+  prises[i] = null;
+  if (p.obj === plateau) {
+    scene.attach(plateau);
+    const e = new THREE.Euler().setFromQuaternion(plateau.quaternion, 'YXZ');
+    plateau.rotation.set(0, e.y, 0);
+  } else {
+    plateau.attach(p.obj);
+    poser(p.obj);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Casque : manettes et mains
+   ------------------------------------------------------------------ */
+const fabManette = new XRControllerModelFactory();
+const fabMain = new XRHandModelFactory();
+const ctrls = [], grips = [], mains = [], modelesMain = [], ancres = [], rayons = [];
+const raycaster = new THREE.Raycaster();
+const _mat = new THREE.Matrix4();
+
+function rayonDepuis(ctrl) {
+  _mat.identity().extractRotation(ctrl.matrixWorld);
+  raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
+  raycaster.ray.direction.set(0, 0, -1).applyMatrix4(_mat);
+  raycaster.far = 4;
+}
+function premierImpact(cibles) {
+  const hits = raycaster.intersectObjects(cibles, true);
+  for (const h of hits) {
+    let o = h.object;
+    while (o && !o.userData.isRod && !o.userData.isButton) o = o.parent;
+    if (o && !estTenue(o)) return { obj: o, distance: h.distance };
+  }
+  return null;
+}
+const ciblesRayon = () => [...reglettes.filter(r => r.parent === plateau), ...distributeurs, ...boutons];
+
+function pointPince(i, out) {
+  const j = mains[i].joints;
+  const a = j && j['index-finger-tip'], b = j && j['thumb-tip'];
+  if (!a || !b) return false;
+  a.getWorldPosition(out); b.getWorldPosition(_v);
+  out.add(_v).multiplyScalar(0.5);
+  return true;
+}
+function majAncre(i) {
+  const j = mains[i].joints;
+  if (!j || !j['wrist']) return;
+  if (pointPince(i, ancres[i].position)) {
+    j['wrist'].getWorldQuaternion(ancres[i].quaternion);
+    ancres[i].updateMatrixWorld(true);
+  }
+}
+
+for (let i = 0; i < 2; i++) {
+  const c = renderer.xr.getController(i);
+  c.userData.source = null;
+  c.addEventListener('connected', e => { c.userData.source = e.data; });
+  c.addEventListener('disconnected', () => { lacher(i); c.userData.source = null; });
+  const debut = () => {
+    if (prises[i]) return;
+    const src = c.userData.source;
+    const p = new THREE.Vector3();
+    let tenant;
+    if (src && src.hand) { if (!pointPince(i, p)) return; majAncre(i); tenant = ancres[i]; }
+    else { grips[i].getWorldPosition(p); tenant = grips[i]; }
+    const proche = cibleProche(p);
+    if (proche) return prendre(i, proche, tenant);
+    rayonDepuis(c);
+    const hit = premierImpact(ciblesRayon());
+    if (hit && hit.obj.userData.isButton) return appuyer(hit.obj);
+    if (hit) return prendre(i, hit.obj, c);
+    if (surDalle(p)) return prendre(i, plateau, tenant);
+  };
+  c.addEventListener('selectstart', debut);
+  c.addEventListener('squeezestart', debut);
+  c.addEventListener('selectend', () => lacher(i));
+  c.addEventListener('squeezeend', () => lacher(i));
+
+  const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -1)]);
+  const ligne = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x4f7cff, transparent: true, opacity: 0.8 }));
+  c.add(sansRaycast(ligne));
+  rayons.push(ligne);
+  scene.add(c); ctrls.push(c);
+
+  const g = renderer.xr.getControllerGrip(i);
+  g.add(fabManette.createControllerModel(g));
+  scene.add(g); grips.push(g);
+
+  const h = renderer.xr.getHand(i);
+  const mod = fabMain.createHandModel(h, 'mesh');
+  h.add(mod); scene.add(h);
+  mains.push(h); modelesMain.push(mod);
+
+  const a = new THREE.Object3D(); scene.add(a); ancres.push(a);
+}
+
+/* ------------------------------------------------------------------
+   Sessions VR / réalité mixte
+   ------------------------------------------------------------------ */
+let enAR = false, compteRecentrage = 0;
+const btnVR = document.getElementById('btnVR'), btnAR = document.getElementById('btnAR'), msg = document.getElementById('msg');
+
+async function lancer(mode) {
+  try {
+    const session = await navigator.xr.requestSession(mode, { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
+    enAR = mode === 'immersive-ar';
+    scene.background = enAR ? null : FOND;
+    decor.visible = !enAR;
+    modelesMain.forEach(m => (m.visible = !enAR));
+    session.addEventListener('end', () => {
+      [0, 1].forEach(lacher);
+      scene.background = FOND; decor.visible = true; enAR = false;
+      document.getElementById('panneau').style.display = '';
+    });
+    await renderer.xr.setSession(session);
+    document.getElementById('panneau').style.display = 'none';
+    compteRecentrage = 20;   // attendre que la position de la tête soit connue
+  } catch (e) {
+    msg.textContent = 'Impossible de démarrer : ' + e.message;
+  }
+}
+btnVR.onclick = () => lancer('immersive-vr');
+btnAR.onclick = () => lancer('immersive-ar');
+
+(async () => {
+  if (!window.isSecureContext) { msg.textContent = 'La page doit être servie en HTTPS pour le casque.'; return; }
+  if (!navigator.xr) { msg.textContent = 'WebXR indisponible ici : ouvre cette page dans le navigateur du Quest. Tu peux quand même manipuler les réglettes à la souris.'; return; }
+  try { btnVR.disabled = !(await navigator.xr.isSessionSupported('immersive-vr')); } catch (e) {}
+  try { btnAR.disabled = !(await navigator.xr.isSessionSupported('immersive-ar')); } catch (e) {}
+  if (btnVR.disabled && btnAR.disabled) msg.textContent = 'Pas de casque détecté : mode ordinateur uniquement.';
+})();
+
+function recentrer() {
+  if (!renderer.xr.isPresenting) {
+    plateau.position.set(0, 0.8, -0.08); plateau.rotation.set(0, 0, 0);
+    camera.position.set(0, 1.32, 0.62); orbit.target.set(0, 0.8, -0.08); orbit.update();
+    return;
+  }
+  const cam = renderer.xr.getCamera();
+  const p = cam.getWorldPosition(new THREE.Vector3());
+  const d = cam.getWorldDirection(new THREE.Vector3()); d.y = 0;
+  if (d.lengthSq() < 1e-6) d.set(0, 0, -1);
+  d.normalize();
+  plateau.position.set(p.x + d.x * 0.42, Math.max(0.45, p.y - 0.58), p.z + d.z * 0.42);
+  plateau.rotation.set(0, Math.atan2(-d.x, -d.z), 0);
+}
+
+/* ------------------------------------------------------------------
+   Ordinateur : souris / tactile
+   ------------------------------------------------------------------ */
+const souris = new THREE.Vector2();
+let glisse = null, survol = null;
+const planGlisse = new THREE.Plane();
+function rayonSouris(e) {
+  const rc = renderer.domElement.getBoundingClientRect();
+  souris.set(((e.clientX - rc.left) / rc.width) * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
+  raycaster.setFromCamera(souris, camera);
+  raycaster.far = 50;
+}
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (renderer.xr.isPresenting || e.button !== 0) return;
+  rayonSouris(e);
+  const hits = raycaster.intersectObjects(ciblesRayon(), true);
+  if (!hits.length) return;
+  let o = hits[0].object;
+  while (o && !o.userData.isRod && !o.userData.isButton) o = o.parent;
+  if (!o) return;
+  if (o.userData.isButton) { appuyer(o); return; }
+  if (o.userData.distributeur) {
+    // sur ordinateur, la nouvelle réglette arrive couchée sous le pointeur
+    const r = creerReglette(o.userData.n);
+    plateau.add(r); reglettes.push(r);
+    const loc = plateau.worldToLocal(hits[0].point.clone());
+    r.position.set(loc.x, U / 2, loc.z + U);
+    hits[0].point.copy(plateau.localToWorld(r.position.clone()));
+    o = r;
+  }
+  orbit.enabled = false;
+  const haut = new THREE.Vector3(0, 1, 0).applyQuaternion(plateau.quaternion);
+  planGlisse.setFromNormalAndCoplanarPoint(haut, hits[0].point);
+  glisse = { r: o, decalage: o.getWorldPosition(new THREE.Vector3()).sub(hits[0].point) };
+  renderer.domElement.setPointerCapture(e.pointerId);
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  if (renderer.xr.isPresenting) return;
+  rayonSouris(e);
+  if (glisse) {
+    const pt = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(planGlisse, pt)) {
+      pt.add(glisse.decalage);
+      glisse.r.position.copy(plateau.worldToLocal(pt));
+    }
+  } else {
+    const h = premierImpact(ciblesRayon());
+    survol = h && h.obj.userData.isRod ? h.obj : null;
+    renderer.domElement.style.cursor = h ? 'grab' : 'default';
+  }
+});
+const finGlisse = () => {
+  if (!glisse) return;
+  poser(glisse.r);
+  survol = glisse.r.parent ? glisse.r : null;
+  glisse = null; orbit.enabled = true;
+};
+renderer.domElement.addEventListener('pointerup', finGlisse);
+renderer.domElement.addEventListener('pointercancel', finGlisse);
+
+const qY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
+const qZ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
+function tourner(r, q) {
+  if (!r || r.userData.distributeur) return;
+  r.quaternion.premultiply(q);
+  if (!glisse || glisse.r !== r) poser(r);
+}
+renderer.domElement.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  tourner(glisse ? glisse.r : survol, qY);
+});
+addEventListener('keydown', e => {
+  const r = glisse ? glisse.r : survol;
+  if (e.key === 'r' || e.key === 'R') tourner(r, qY);
+  else if (e.key === 'v' || e.key === 'V') tourner(r, qZ);
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && r && !r.userData.distributeur) {
+    if (glisse && glisse.r === r) { glisse = null; orbit.enabled = true; }
+    supprimer(r); survol = null;
+  }
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* ------------------------------------------------------------------
+   Boucle
+   ------------------------------------------------------------------ */
+const enSurvol = new Set();
+const tmp = new THREE.Vector3();
+renderer.setAnimationLoop(() => {
+  enSurvol.clear();
+
+  if (renderer.xr.isPresenting) {
+    if (compteRecentrage > 0 && --compteRecentrage === 0) recentrer();
+
+    for (let i = 0; i < 2; i++) {
+      const c = ctrls[i], src = c.userData.source;
+      if (!src) { rayons[i].visible = false; continue; }
+      const main = !!src.hand;
+      if (main) majAncre(i);
+
+      // survol de proximité
+      let p = null;
+      if (main) { if (pointPince(i, tmp)) p = tmp; }
+      else { grips[i].getWorldPosition(tmp); p = tmp; }
+      const proche = !prises[i] && p ? cibleProche(p) : null;
+      if (proche) enSurvol.add(proche);
+
+      // rayon
+      rayons[i].visible = !prises[i] && !proche;
+      if (rayons[i].visible) {
+        rayonDepuis(c);
+        const hit = premierImpact(ciblesRayon());
+        rayons[i].scale.z = hit ? hit.distance : (main ? 0.25 : 1.2);
+        if (hit && hit.obj.userData.isRod) enSurvol.add(hit.obj);
+      }
+
+      // appui des boutons du bout de l'index
+      if (main && mains[i].joints && mains[i].joints['index-finger-tip']) {
+        mains[i].joints['index-finger-tip'].getWorldPosition(tmp);
+        for (const b of boutons) {
+          const l = b.worldToLocal(tmp.clone());
+          if (Math.abs(l.x) < 2.5 * U + 0.008 && Math.abs(l.z) < U + 0.008 && l.y < 0.3 * U + 0.006 && l.y > -0.02) appuyer(b);
+        }
+      }
+    }
+  } else {
+    orbit.update();
+    if (survol) enSurvol.add(survol);
+  }
+
+  for (const r of [...reglettes, ...distributeurs]) {
+    const e = estTenue(r) ? 0x555555 : enSurvol.has(r) ? 0x2a2a2a : 0x000000;
+    if (r.material.emissive.getHex() !== e) r.material.emissive.setHex(e);
+  }
+
+  soleil.position.set(plateau.position.x + 0.5, plateau.position.y + 1.4, plateau.position.z + 0.6);
+  soleil.target.position.copy(plateau.position);
+
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
